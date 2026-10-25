@@ -1,0 +1,47 @@
+export interface BusinessProfile {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  subcategory: string;
+  productsServices: string[];
+  keywords: string[];
+  city: string;
+  address: string;
+  googleReviewUrl: string;
+  createdAt: string;
+  draftsCreated?: number;
+  googleClicks?: number;
+}
+
+export interface ReviewDraftForm {
+  rating: number | null;
+  selectedProduct: string;
+  experienceText: string;
+  language: 'en' | 'hi' | 'mr';
+  draftText: string;
+  isCustomized: boolean;
+}
+
+export const DEFAULT_BUSINESS: BusinessProfile = {
+  id: 'sai-furniture-default',
+  name: 'Sai Furniture',
+  slug: 'sai-furniture',
+  category: 'Furniture',
+  subcategory: 'Living Room & Custom Woodwork',
+  productsServices: [
+    'Sofa set',
+    'Custom wardrobe',
+    'Dining table',
+    'Solid wood bed',
+    'TV unit',
+    'Home delivery'
+  ],
+  keywords: ['Teak wood', 'Modern designs', 'Nashik furniture', 'Durable polish', 'Courteous staff'],
+  city: 'Nashik, Maharashtra',
+  address: 'College Road, Near Godavari River, Nashik, Maharashtra 422005',
+  googleReviewUrl: 'https://maps.app.goo.gl/sample-sai-furniture',
+  createdAt: '2025-01-01T00:00:00.000Z',
+  draftsCreated: 24,
+  googleClicks: 18,
+};

@@ -1,0 +1,43 @@
+import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import "./globals.css";
+import { DoodleBackground } from "@/components/DoodleBackground";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+export const metadata: Metadata = {
+  title: "svecho by Svest — Draft Genuine Customer Reviews",
+  description: "A mobile-first platform that helps customers turn their genuine in-store experiences into honest, well-worded reviews.",
+  icons: {
+    icon: "/favicon.ico",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  themeColor: "#fbf9f5",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className={plusJakartaSans.variable}>
+      <body className="min-h-screen bg-[#fbf9f5] text-neutral-900 font-sans antialiased selection:bg-lime-200 selection:text-neutral-900">
+        <DoodleBackground />
+        <div className="relative z-10 min-h-screen flex flex-col justify-between">
+          {children}
+        </div>
+      </body>
+    </html>
+  );
+}
