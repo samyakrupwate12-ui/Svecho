@@ -252,7 +252,7 @@ export function DashboardClient({
                     {Math.min(3, draftsCount)} / 3 free trial generations used
                   </span>
                   <p className="text-[11px] text-neutral-400">
-                    Starter tier: 3 AI generations included (Powered by Google Gemini)
+                    Starter tier: 3 AI generations included
                   </p>
                 </div>
                 <span

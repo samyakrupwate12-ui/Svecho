@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
         {
           error: 'ai_not_configured',
           message:
-            'AI review drafting is currently unavailable because the Groq API key is not configured on the server. Please write your review directly or notify the store owner.',
+            'AI review drafting is currently unavailable. Please write your review directly or notify the store owner.',
           retryable: false,
         },
         { status: 503 }
@@ -186,15 +186,13 @@ export async function POST(request: NextRequest) {
       });
     } catch (genError: any) {
       // 12. Generation Failed: Immediately Release Reserved Quota Slot
-      console.error('Groq generation failed, releasing quota slot:', genError.message);
-      await releaseDraftQuota(reservationId, genError.message, cleanSlug);
+      console.error('Groq generation failed, releasing quota slot:', genError?.message || genError);
+      await releaseDraftQuota(reservationId, genError?.message, cleanSlug);
 
       return NextResponse.json(
         {
           error: 'generation_failed',
-          message:
-            genError.message ||
-            'The drafting service encountered an issue. Please try again or write your review directly.',
+          message: 'We couldn’t generate a draft. Please try again.',
           retryable: true,
         },
         { status: 502 }

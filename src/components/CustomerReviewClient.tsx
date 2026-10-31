@@ -17,7 +17,6 @@ import {
   Pencil,
   Copy,
   ExternalLink,
-  Info,
   Check,
   AlertCircle,
   Loader2,
@@ -71,7 +70,6 @@ export function CustomerReviewClient({ business }: CustomerReviewClientProps) {
   // AI drafting states
   const [isDrafting, setIsDrafting] = useState<boolean>(false);
   const [draftError, setDraftError] = useState<DraftErrorState | null>(null);
-  const [draftModel, setDraftModel] = useState<string>('');
   const [reviewDraft, setReviewDraft] = useState<string>('');
   const [isEditingDraft, setIsEditingDraft] = useState<boolean>(false);
   const [hasGeneratedDraft, setHasGeneratedDraft] = useState<boolean>(false);
@@ -130,16 +128,18 @@ export function CustomerReviewClient({ business }: CustomerReviewClientProps) {
         if (data.error === 'quota_exhausted') {
           setDraftError({
             message:
-              data.message ||
-              'This business has used all 3 free trial AI drafts. You can still write your review directly below and post to Google.',
+              'This business has used all free trial AI drafts. You can still write your review directly below and post to Google.',
             isQuotaExhausted: true,
             retryable: false,
           });
+        } else if (data.error === 'rate_limited') {
+          setDraftError({
+            message: 'Too many requests. Please wait a moment before trying again.',
+            retryable: true,
+          });
         } else {
           setDraftError({
-            message:
-              data.message ||
-              'Unable to generate draft at this moment. You can retry or write your review directly.',
+            message: 'We couldn’t generate a draft. Please try again.',
             retryable: data.retryable !== false,
           });
         }
@@ -147,9 +147,8 @@ export function CustomerReviewClient({ business }: CustomerReviewClientProps) {
         return;
       }
 
-      // Success: Apply Groq output
+      // Success: Apply generated review draft
       setReviewDraft(data.draftText);
-      setDraftModel(data.model || 'Groq');
       setHasGeneratedDraft(true);
       setIsEditingDraft(false);
       setIsDrafting(false);
@@ -162,7 +161,7 @@ export function CustomerReviewClient({ business }: CustomerReviewClientProps) {
     } catch (err: any) {
       console.error('Draft request failed:', err);
       setDraftError({
-        message: 'Network connection issue. Please check your internet connection and try again.',
+        message: 'We couldn’t generate a draft. Please try again.',
         retryable: true,
       });
       setIsDrafting(false);
@@ -394,11 +393,11 @@ export function CustomerReviewClient({ business }: CustomerReviewClientProps) {
             className="w-full p-3.5 text-sm text-neutral-900 bg-neutral-50/70 rounded-2xl border border-neutral-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500 resize-none transition-all placeholder:text-neutral-400 disabled:opacity-70"
           />
 
-          {/* Notice before generation */}
+          {/* Simple AI disclosure */}
           <div className="p-3 bg-neutral-50 rounded-2xl border border-neutral-200/70 text-[11px] text-neutral-600 flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 text-lime-700 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              <strong>Notice:</strong> When you tap &quot;Help me write&quot;, your rating, keywords, and notes are sent to Groq AI for review drafting assistance. Svecho never auto-posts to Google — you review, edit, and post yourself.
+              AI-assisted draft — review and edit before posting. Svecho never auto-posts to Google — you review, edit, and post yourself.
             </p>
           </div>
 
@@ -456,7 +455,7 @@ export function CustomerReviewClient({ business }: CustomerReviewClientProps) {
             {/* AI helper info text */}
             <div className="flex items-center gap-1.5 text-[11px] text-neutral-500">
               <Sparkles className="w-3.5 h-3.5 text-lime-600 shrink-0" />
-              <span>Powered by Groq AI</span>
+              <span>AI review assistant</span>
             </div>
 
             {/* Help me write button */}
@@ -469,7 +468,7 @@ export function CustomerReviewClient({ business }: CustomerReviewClientProps) {
               {isDrafting ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-lime-400" />
-                  <span>Drafting with Groq...</span>
+                  <span>Drafting review...</span>
                 </>
               ) : (
                 <>
@@ -494,7 +493,7 @@ export function CustomerReviewClient({ business }: CustomerReviewClientProps) {
                   : 'text-neutral-600 bg-neutral-100'
               }`}
             >
-              {hasGeneratedDraft ? `Drafted with ${draftModel || 'Groq'}` : 'Write or edit draft'}
+              {hasGeneratedDraft ? 'Your draft is ready' : 'Write or edit draft'}
             </span>
           </div>
 
