@@ -1,5 +1,9 @@
 import React, { Suspense } from 'react';
+import { notFound } from 'next/navigation';
 import { CustomerReviewClient } from '@/components/CustomerReviewClient';
+import { getPublicBusinessProfileBySlug } from '@/lib/business/actions';
+
+export const instant = false;
 
 export function generateStaticParams() {
   return [
@@ -15,6 +19,12 @@ export default async function CustomerReviewPage({ params }: PageProps) {
   const resolvedParams = await params;
   const slug = resolvedParams.slug;
 
+  const business = await getPublicBusinessProfileBySlug(slug);
+
+  if (!business) {
+    notFound();
+  }
+
   return (
     <Suspense
       fallback={
@@ -23,7 +33,7 @@ export default async function CustomerReviewPage({ params }: PageProps) {
         </div>
       }
     >
-      <CustomerReviewClient slug={slug} />
+      <CustomerReviewClient business={business} />
     </Suspense>
   );
 }

@@ -5,14 +5,14 @@ import {
   Store,
   LayoutDashboard,
   MessageSquareHeart,
-  QrCode,
   ShieldCheck,
   Sparkles,
   ArrowRight,
-  ExternalLink,
-  MapPin,
+  UserPlus,
+  LogIn,
   CheckCircle2,
-  Info
+  Info,
+  Database
 } from 'lucide-react';
 
 export default function HomePage() {
@@ -21,16 +21,24 @@ export default function HomePage() {
       {/* Top Header */}
       <header className="flex items-center justify-between pb-6 border-b border-neutral-200/80 mb-8">
         <BrandLogo size="lg" href="/" />
-        <span className="text-xs font-bold text-lime-800 bg-lime-100 px-3 py-1 rounded-full border border-lime-200">
-          Phase 1 Prototype
-        </span>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/login"
+            className="text-xs font-semibold text-neutral-700 hover:text-neutral-900 px-3 py-1.5 rounded-full hover:bg-neutral-100 transition-colors"
+          >
+            Sign In
+          </Link>
+          <span className="text-xs font-bold text-lime-800 bg-lime-100 px-3 py-1 rounded-full border border-lime-200">
+            Phase 2A
+          </span>
+        </div>
       </header>
 
       {/* Hero Section */}
-      <div className="space-y-4 mb-10 text-center sm:text-left">
+      <div className="space-y-4 mb-8 text-center sm:text-left">
         <div className="inline-flex items-center gap-2 px-3 py-1 bg-lime-50 border border-lime-200 rounded-full text-xs font-semibold text-lime-800">
           <Sparkles className="w-3.5 h-3.5 text-lime-600" />
-          <span>Mobile-First Customer Review Companion</span>
+          <span>Authenticated & Database-Backed Review Companion</span>
         </div>
 
         <h1 className="text-4xl sm:text-5xl font-black text-neutral-900 tracking-tight leading-tight">
@@ -39,17 +47,17 @@ export default function HomePage() {
         </h1>
 
         <p className="text-base sm:text-lg text-neutral-600 leading-relaxed max-w-xl">
-          Svecho empowers customers to articulate their authentic in-store experience with intelligent drafting assistance, while keeping full control in their hands.
+          Svecho empowers business owners to generate in-store review QR codes, customize contextual prompts, and assist customers in articulating their authentic experiences.
         </p>
       </div>
 
-      {/* Prototype Notice */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-amber-50/80 border border-amber-200/80 mb-8 flex items-start gap-3.5 text-xs text-amber-900">
-        <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+      {/* Phase 2A Architecture Banner */}
+      <div className="p-4 sm:p-5 rounded-3xl bg-lime-50/70 border border-lime-200/80 mb-8 flex items-start gap-3.5 text-xs text-lime-950">
+        <Database className="w-5 h-5 text-lime-700 shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <h2 className="font-bold text-amber-950 text-sm">Phase 1 Demo Prototype Notice</h2>
-          <p className="text-amber-800 leading-relaxed">
-            This build runs entirely on the frontend with browser-local storage (<code className="bg-amber-100 px-1 py-0.5 rounded font-mono text-[11px]">localStorage</code>). No real API keys, Supabase backend, Gemini calls, or payment gateways are connected. AI generation is scheduled for Phase 2.
+          <h2 className="font-bold text-lime-950 text-sm">Phase 2A: Authentication & Persistent Profiles</h2>
+          <p className="text-lime-800 leading-relaxed">
+            Owners authenticate securely with Supabase SSR session cookies. Business records are stored in PostgreSQL with strict Row Level Security (RLS). Visitors can view public review pages from any device without authentication.
           </p>
         </div>
       </div>
@@ -57,10 +65,49 @@ export default function HomePage() {
       {/* Quick Launch Cards */}
       <div className="space-y-4 mb-10">
         <h2 className="text-xs font-bold uppercase tracking-widest text-neutral-400">
-          Explore Phase 1 Pages
+          Explore Svecho Endpoints
         </h2>
 
-        {/* 1. Customer Review Page */}
+        {/* 1. Owner Sign In / Register */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Link
+            href="/login"
+            className="group p-4 bg-white hover:bg-neutral-50 rounded-2xl border border-neutral-200 hover:border-neutral-300 transition-all shadow-2xs flex items-center justify-between"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-lime-50 border border-lime-100 flex items-center justify-center text-lime-700 group-hover:scale-105 transition-transform">
+                <LogIn className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-neutral-900 group-hover:text-lime-700 transition-colors">
+                  Owner Sign In
+                </h3>
+                <span className="text-[11px] font-mono text-neutral-400">/login</span>
+              </div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:text-neutral-900 group-hover:translate-x-1 transition-all" />
+          </Link>
+
+          <Link
+            href="/signup"
+            className="group p-4 bg-white hover:bg-lime-50/30 rounded-2xl border border-neutral-200 hover:border-lime-300 transition-all shadow-2xs flex items-center justify-between"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-neutral-900 flex items-center justify-center text-lime-400 group-hover:scale-105 transition-transform">
+                <UserPlus className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-neutral-900 group-hover:text-lime-700 transition-colors">
+                  Owner Sign Up
+                </h3>
+                <span className="text-[11px] font-mono text-neutral-400">/signup</span>
+              </div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:text-neutral-900 group-hover:translate-x-1 transition-all" />
+          </Link>
+        </div>
+
+        {/* 2. Customer Review Page */}
         <Link
           href="/r/sai-furniture"
           className="group block p-5 sm:p-6 bg-white hover:bg-lime-50/30 rounded-3xl border border-neutral-200 hover:border-lime-400 transition-all shadow-xs hover:shadow-md"
@@ -73,12 +120,12 @@ export default function HomePage() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <h3 className="text-lg font-bold text-neutral-900 group-hover:text-lime-700 transition-colors">
-                    Customer Review Page
+                    Public Customer Review Page
                   </h3>
                   <span className="text-[11px] font-mono text-neutral-400">/r/sai-furniture</span>
                 </div>
                 <p className="text-xs sm:text-sm text-neutral-600">
-                  Matches Mockup 1: 1-5 star ratings, Marathi/Hindi/English drafts, genuine sentiment preservation, and separate Google Maps posting.
+                  Visitor experience: star ratings, products chips, Marathi/Hindi/English sample drafts, and direct Google Review redirect. No login required.
                 </p>
               </div>
             </div>
@@ -86,7 +133,7 @@ export default function HomePage() {
           </div>
         </Link>
 
-        {/* 2. Business Dashboard */}
+        {/* 3. Business Dashboard */}
         <Link
           href="/dashboard"
           className="group block p-5 sm:p-6 bg-white hover:bg-neutral-50 rounded-3xl border border-neutral-200 hover:border-neutral-300 transition-all shadow-xs hover:shadow-md"
@@ -102,9 +149,12 @@ export default function HomePage() {
                     Business Dashboard
                   </h3>
                   <span className="text-[11px] font-mono text-neutral-400">/dashboard</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-lime-800 bg-lime-100 px-2 py-0.5 rounded-full">
+                    Protected
+                  </span>
                 </div>
                 <p className="text-xs sm:text-sm text-neutral-600">
-                  Matches Mockup 2: Demo analytics metrics, illustrative map preview, in-store QR code generator, and 3-generation trial display.
+                  Owner analytics, real activity counts, store QR code download, map location, and profile drawer with logout.
                 </p>
               </div>
             </div>
@@ -112,7 +162,7 @@ export default function HomePage() {
           </div>
         </Link>
 
-        {/* 3. Business Setup */}
+        {/* 4. Business Setup */}
         <Link
           href="/setup"
           className="group block p-5 sm:p-6 bg-white hover:bg-neutral-50 rounded-3xl border border-neutral-200 hover:border-neutral-300 transition-all shadow-xs hover:shadow-md"
@@ -125,12 +175,15 @@ export default function HomePage() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <h3 className="text-lg font-bold text-neutral-900 group-hover:text-neutral-700 transition-colors">
-                    Business Setup
+                    Business Profile Setup
                   </h3>
                   <span className="text-[11px] font-mono text-neutral-400">/setup</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-lime-800 bg-lime-100 px-2 py-0.5 rounded-full">
+                    Protected
+                  </span>
                 </div>
                 <p className="text-xs sm:text-sm text-neutral-600">
-                  Configure business name, dependent categories & subcategories, products, keyword tags, city, and verified Google Review HTTPS link.
+                  Database persistence: configure business name, dependent categories, products offered, keywords, and verified Google Review HTTPS link.
                 </p>
               </div>
             </div>
@@ -142,25 +195,25 @@ export default function HomePage() {
       {/* Core Principles Section */}
       <div className="p-6 bg-white rounded-3xl border border-neutral-200/90 shadow-2xs space-y-4">
         <h3 className="text-sm font-bold text-neutral-900 uppercase tracking-wider">
-          Core Ethical Principles
+          Security & Privacy Architecture
         </h3>
         <ul className="space-y-2.5 text-xs text-neutral-600">
           <li className="flex items-start gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-lime-600 shrink-0 mt-0.5" />
+            <ShieldCheck className="w-4 h-4 text-lime-600 shrink-0 mt-0.5" />
             <span>
-              <strong>Zero Review Gating:</strong> Google Review link is fully accessible for 1-star reviews as it is for 5-star reviews.
+              <strong>Owner Isolation & RLS:</strong> Business profiles are secured by PostgreSQL Row Level Security. Owners can only view and update their own records.
             </span>
           </li>
           <li className="flex items-start gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-lime-600 shrink-0 mt-0.5" />
             <span>
-              <strong>No Hallucinations:</strong> The draft assistance respects customer sentiment and never invents purchases, services, or fake praise.
+              <strong>Sanitized Public Endpoints:</strong> Visitors accessing <code className="bg-neutral-100 px-1 py-0.5 rounded font-mono text-[11px]">/r/[slug]</code> only receive public business presentation fields. Account credentials, owner IDs, and analytics are never exposed.
             </span>
           </li>
           <li className="flex items-start gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-lime-600 shrink-0 mt-0.5" />
             <span>
-              <strong>Customer Autonomy:</strong> Customers can draft manually without AI, edit drafts freely, and post reviews themselves directly to Google.
+              <strong>Zero Review Gating:</strong> Google Review links remain directly open to all customers with any rating from 1 to 5 stars.
             </span>
           </li>
         </ul>

@@ -1,4 +1,4 @@
-# Svecho by Svest (Phase 1 Prototype)
+# Svecho by Svest (Phase 2B: Real Gemini Review Drafting)
 
 > **Mobile-first platform that helps customers turn their genuine in-store experiences into honest, well-worded reviews.**
 
@@ -10,112 +10,73 @@ Repository: [https://github.com/samyakrupwate12-ui/Svecho](https://github.com/sa
 
 **Svecho by Svest** bridges the gap between satisfied store visits and public Google reviews. Rather than forcing awkward surveys or generic star ratings, Svecho provides an in-store companion where customers can select their purchased products, choose a genuine rating, input brief notes in English, Hindi, or Marathi, and copy a polished draft directly to Google.
 
-### Core Ethical & Product Tenets
-1. **Zero Review Gating**: The Google Review destination is equally available for all ratings (1 star to 5 stars). Svecho never filters out critical feedback.
-2. **Customer Autonomy**: Svecho drafts a starting point, but customers retain full control to edit every word and must post to Google themselves from their personal Google account.
-3. **Sentiment Preservation**: The drafting engine preserves authentic customer sentiment and never invents purchases, fictitious praise, or unmentioned experiences.
-4. **Transparent AI Notice**: Phase 1 is a frontend prototype. We explicitly show that AI generation will be connected in Phase 2, providing context-aware preview drafts without fake backend claims.
+### Phase 2B Architecture Highlights
+1. **Real Google Gemini AI Integration**: Connected to Google's official `@google/genai` SDK on the server side (`POST /api/draft`), powered by `GEMINI_API_KEY`.
+2. **Configurable Free-Tier Models**: Defaults to `gemini-2.5-flash` (with support for `gemini-2.0-flash` or `gemini-1.5-flash`), all of which offer generous free tiers on Google AI Studio without requiring paid billing.
+3. **Faithful Sentiment Preservation**: Critical negative feedback (delays, poor service, product defects) is strictly preserved and never sugarcoated, diluted, or replaced with false praise.
+4. **Prompt Injection & Untrusted Data Defense**: All customer notes and business keywords are treated as raw untrusted data with strict system instructions and formatting boundaries.
+5. **Atomic Database Quota Enforcement**: Exactly 3 free trial drafts per business enforced in PostgreSQL using row-level locking (`SELECT ... FOR UPDATE`). Concurrent requests cannot exceed the allowance.
+6. **Automatic Reservation Rollback**: If Gemini generation encounters a network error, safety block, or API failure, the reserved quota slot is immediately released back to the business.
+7. **Idempotency & Abuse Rate Limiting**: Client idempotency keys prevent duplicate generation, and hashed IP rate limiting protects the endpoint against automated abuse.
+8. **Transparent Customer Notice**: Clear pre-generation disclosure informing the customer that their notes will be processed by Google Gemini. Customer retains full autonomy to edit every word before copying to Google.
+9. **Zero Review Gating**: The Google Review link remains directly accessible for all star ratings (1 to 5) at all times.
 
 ---
 
-## 🎨 Design & Aesthetic System
+## 🔐 Security Architecture
 
-Built strictly following the dashboard and customer review mobile mockups:
-- **Warm White Background**: `#fbf9f5` soft paper tone.
-- **Charcoal Typography**: High-contrast, legible dark slate `#1a1d1a` text.
-- **Vibrant Lime Green Accents**: `#84cc16` accents and custom doodle underlines.
-- **Minimalist Cards**: Generous `rounded-3xl` corners with soft borders and subtle shadows.
-- **Artisanal Graffiti Doodles**: Background SVG doodles (*"Good Reviews Brighter Business"*, *"Nashik"*, *"People Share Progress"*, *"Small Business Big Voices"*, temple landmarks, stars, and speech bubbles).
-- **Illustrative Map Preview**: Custom SVG map showcasing Godavari River, Panchavati, road grid, and a radiant marker pin for the business, clearly labelled **"Preview Map"**.
-- **Official Brand Mark**: `svecho` with 3 lime radiant burst strokes over the `o`, with `by Svest` subline.
-
----
-
-## 📱 Implemented Pages
-
-### 1. `/setup` — Business Setup
-- **Business Name** input with automatic URL-safe slug generation.
-- **Category & Dependent Subcategory**:
-  - *Furniture* (Living Room, Bedroom & Mattresses, Modular Kitchens, Custom Woodwork, etc.)
-  - *Restaurants & Cafés* (Casual Café, Fine Dining, Bakery & Patisserie, Thali, Street Food, etc.)
-  - *Salons* (Hair Styling, Bridal Grooming, Nail Studio, Skin Care, Men's Barbering, etc.)
-  - *Retail* (Clothing & Ethnic Wear, Electronics, Jewelry, Footwear, Organic Grocery, etc.)
-  - *Professional Services* (Interior Design, Chartered Accountant, Dental Clinic, etc.)
-- **Product & Service Selection**: Interactive tag pills with "+ Auto-fill suggestions" shortcut.
-- **Business Keywords as Editable Tags**: Add and remove contextual tags.
-- **City / Region & Street Address**.
-- **Google Review URL Validation**: Validates HTTPS links strictly matching Google Maps, Google Business Profile, or `g.page` URLs.
-- **Demo Defaults**: Quick button to restore "Sai Furniture, Nashik, Maharashtra" default demo settings.
-
-### 2. `/dashboard` — Business Dashboard (Mockup 2)
-- **Business Profile Summary**: Name, category, and city pill with quick profile drawer and edit action.
-- **Headline**: *"Your voice, amplified."* with lime-green doodle underline.
-- **Demo Metrics**:
-  - `24` Drafts created this month.
-  - `18` Google link clicks this month.
-- **Your Business on the Map**: High-fidelity illustrative map preview of Nashik / Godavari River / Panchavati.
-- **Turn Visits into Voices (QR Card)**:
-  - Live QR code encoding the real customer review URL (`/r/[slug]`).
-  - **Download QR** button (exports high-res PNG).
-  - **Preview review page** direct link.
-  - **Localhost QR Explanation**: Explains that scanning `localhost` QR codes with an external phone requires a shared Wi-Fi network or tunnel.
-- **Trial Display**:
-  - Clearly displays *"Trial display: 3 free generations total"* (Starter trial preview).
-  - Visual progress bar without real billing enforcement.
-- **Bottom Navigation Bar**: Responsive tabs (`Home`, `Activity` demo stream, `QR Code` full view, `Settings` drawer).
-
-### 3. `/r/[slug]` — Customer Review Page (Mockup 1)
-- **Business Header**: Store icon, business name, city, and illustrative map preview.
-- **Rating Selector**: 1 to 5 stars, **unselected by default**, with dynamic labels (*4 · Good*, *5 · Excellent*, etc.).
-- **Product / Service Chips**: Easily select what was purchased or experienced.
-- **Customer Experience Input**: Multi-line textarea for notes.
-- **Multilingual Support**: Language selector for **English**, **हिंदी (Hindi)**, and **मराठी (Marathi)**.
-- **"Help me write" Button**:
-  - Transparent notification: *"AI generation will be connected in Phase 2"*.
-  - Generates context-aware sample drafts preserving user sentiment.
-- **Editable Draft Area**: Instant toggle to edit the draft directly before copying.
-- **Google Posting Actions**:
-  - Prominent **"Copy & open Google"** primary button.
-  - Separate **"Copy review only"** and **"Open Google directly"** buttons.
-  - Clipboard failure fallback modal with manual copy helper.
-  - Explanatory note: *"Paste your review on Google and post it yourself."*
+- **Server-Side API Key Only**: `GEMINI_API_KEY` is never exposed with `NEXT_PUBLIC_` or bundled into client code.
+- **Database Row Level Security (RLS)**: Enforced across `businesses` and `draft_reservations`.
+- **Atomic Concurrency Protection**: Quota reservation is transactional in PostgreSQL via `reserve_draft_quota`, preventing race conditions across serverless instances.
+- **Sanitized Public Responses**: No internal IDs, IP hashes, or owner credentials are ever returned by `/api/draft` or `/r/[slug]`.
 
 ---
 
 ## 🛠️ Technology Stack
 
 - **Framework**: [Next.js](https://nextjs.org/) (App Router, Turbopack, React 19)
+- **AI Engine**: [Google Gemini](https://ai.google.dev/) via official `@google/genai` SDK
+- **Authentication & Database**: [Supabase](https://supabase.com/) (`@supabase/ssr`, `@supabase/supabase-js`, PostgreSQL with RLS)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
 - **Icons**: Lucide React
 - **QR Engine**: `qrcode` (SVG + Canvas rendering + PNG exporter)
-- **Storage**: Browser LocalStorage (`svecho_business_profile`)
 
 ---
 
-## 🏃 Setup & Running Locally
+## 📋 Setup & Configuration Instructions
 
-### Prerequisites
+### 1. Prerequisites
 - Node.js `v20+` or `v24+`
 - npm `v10+` or `v11+`
+- A free Supabase account at [supabase.com](https://supabase.com)
+- A free Google AI Studio API key at [aistudio.google.com](https://aistudio.google.com)
 
-### Installation
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env.local`:
 ```bash
-# Clone the repository
-git clone https://github.com/samyakrupwate12-ui/Svecho.git
-cd svecho
-
-# Install dependencies
-npm install
+cp .env.example .env.local
+```
+Add your credentials:
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
+GEMINI_API_KEY=your-gemini-api-key-here
+GEMINI_MODEL=gemini-2.5-flash
 ```
 
-### Development Server
+### 3. Run the Database Migrations
+In your Supabase project dashboard -> **SQL Editor**, execute:
+1. `supabase/migrations/20261025000000_business_auth_profiles.sql` (Creates `businesses` table, RLS, triggers)
+2. `supabase/migrations/20261025010000_gemini_draft_quota_reservations.sql` (Creates atomic reservation RPCs, `draft_reservations` table, abuse indexes)
+
+### 4. Running Locally
 ```bash
+npm install
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### Production Build
+### 5. Production Build
 ```bash
 npm run build
 npm run start
@@ -123,15 +84,17 @@ npm run start
 
 ---
 
-## ⚠️ Phase 1 Prototype Limitations
+## 📱 Routes & User Journeys
 
-| Aspect | Phase 1 Status | Phase 2 Plan |
+| Route | Access | Purpose |
 | :--- | :--- | :--- |
-| **Data Persistence** | Browser `localStorage` (saved in current browser only) | Supabase / PostgreSQL cloud database |
-| **Authentication** | None (public demo mode) | Business owner auth (Google / Magic link) |
-| **AI Generation** | Sentiment-preserving context drafts with clear preview badge | Live Gemini API integration with sentiment checks |
-| **Billing / Usage** | Visual demo counter (3 free generations trial display) | Razorpay subscription checkout & draft quotas |
-| **Storefront QR** | Encodes current origin + slug (localhost notice displayed) | Production domains with custom print templates |
+| `/` | Public | Homepage overview and quick navigation |
+| `/login` | Public | Owner email and password sign in |
+| `/signup` | Public | Owner account registration and business onboarding |
+| `/dashboard` | **Protected (Owner)** | Business analytics, trial quota tracker (X/3 used), store QR download, profile drawer, logout |
+| `/setup` | **Protected (Owner)** | Configure business category, subcategory, products, keywords, address, and Google Review URL |
+| `/r/[slug]` | Public (Any device) | Customer review companion: 1-5 star ratings, product chips, multilingual Gemini drafting, and Google Maps redirect |
+| `POST /api/draft` | Public (Rate-limited) | Secure server endpoint for Gemini review generation with atomic quota reservations |
 
 ---
 

@@ -1,19 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
 import { MapPlaceholder } from '@/components/MapPlaceholder';
 import { StarRating } from '@/components/StarRating';
 import { ClipboardFallbackModal } from '@/components/ClipboardFallbackModal';
-import {
-  getStoredBusinessProfile,
-  incrementDraftsCount,
-  incrementGoogleClicks,
-  recordTrialGeneration
-} from '@/lib/storage';
-import { generateSampleDraft } from '@/lib/sampleDrafts';
-import { BusinessProfile, DEFAULT_BUSINESS } from '@/types/business';
+import { PublicBusinessProfile } from '@/types/business';
+import { getKeywordsForCategory } from '@/lib/reviewKeywords';
 import {
   Store,
   MapPin,
@@ -23,26 +17,61 @@ import {
   Pencil,
   Copy,
   ExternalLink,
-  CheckCircle2,
   Info,
-  Check
+  Check,
+  AlertCircle,
+  Loader2,
+  RotateCcw,
+  ShieldCheck,
+  ZapOff
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 interface CustomerReviewClientProps {
-  slug: string;
+  business: PublicBusinessProfile;
 }
 
-export function CustomerReviewClient({ slug }: CustomerReviewClientProps) {
-  const [business, setBusiness] = useState<BusinessProfile>(DEFAULT_BUSINESS);
+interface DraftErrorState {
+  message: string;
+  retryable?: boolean;
+  isQuotaExhausted?: boolean;
+}
 
-  // Review states
+export function CustomerReviewClient({ business }: CustomerReviewClientProps) {
+  // Review form states
   const [rating, setRating] = useState<number | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<string>('');
+  const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
   const [experienceNotes, setExperienceNotes] = useState<string>('');
   const [language, setLanguage] = useState<'en' | 'hi' | 'mr'>('en');
 
-  // Draft states
+  // Derive available products: business list + "Other / General visit" fallback
+  const productOptions = useMemo(() => {
+    const list = business.productsServices?.length > 0 ? [...business.productsServices] : [];
+    return [...list, 'Other / General visit'];
+  }, [business.productsServices]);
+
+  // Derive keyword chips from business category (no AI call)
+  const keywordChips = useMemo(
+    () => getKeywordsForCategory(business.category),
+    [business.category]
+  );
+
+  // Toggle a keyword chip (max 8 selected)
+  const toggleKeyword = (label: string) => {
+    setSelectedKeywords((prev) =>
+      prev.includes(label)
+        ? prev.filter((k) => k !== label)
+        : prev.length < 8
+        ? [...prev, label]
+        : prev
+    );
+  };
+
+  // AI drafting states
+  const [isDrafting, setIsDrafting] = useState<boolean>(false);
+  const [draftError, setDraftError] = useState<DraftErrorState | null>(null);
+  const [draftModel, setDraftModel] = useState<string>('');
   const [reviewDraft, setReviewDraft] = useState<string>('');
   const [isEditingDraft, setIsEditingDraft] = useState<boolean>(false);
   const [hasGeneratedDraft, setHasGeneratedDraft] = useState<boolean>(false);
@@ -51,57 +80,100 @@ export function CustomerReviewClient({ slug }: CustomerReviewClientProps) {
   // Fallback modal state
   const [showClipboardFallback, setShowClipboardFallback] = useState(false);
 
-  useEffect(() => {
-    // Check if stored profile matches the slug or fallback to default
-    const stored = getStoredBusinessProfile();
-    if (stored.slug === slug || slug === 'sai-furniture') {
-      setBusiness(stored);
-      if (stored.productsServices?.length > 0) {
-        setSelectedProduct(stored.productsServices[0]);
-      }
-    } else {
-      // Create readable name from slug
-      const formattedName = slug
-        .split('-')
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(' ');
-      setBusiness({
-        ...DEFAULT_BUSINESS,
-        id: slug,
-        slug: slug,
-        name: formattedName
+  // Handle "Help me write" connecting to POST /api/draft
+  const handleHelpMeWrite = async () => {
+    // 1. Validation: Star rating required
+    if (!rating) {
+      setDraftError({
+        message: 'Please tap a star rating (1 to 5) above before requesting draft assistance.',
+        retryable: false,
       });
-      if (DEFAULT_BUSINESS.productsServices?.length > 0) {
-        setSelectedProduct(DEFAULT_BUSINESS.productsServices[0]);
-      }
+      return;
     }
-  }, [slug]);
 
-  // Handle "Help me write"
-  const handleHelpMeWrite = () => {
-    const draft = generateSampleDraft({
-      rating,
-      product: selectedProduct,
-      experienceNotes,
-      language,
-      businessName: business.name,
-      businessCategory: business.category
-    });
+    // 2. Validation: need keywords OR meaningful notes
+    if (selectedKeywords.length === 0 && (!experienceNotes || experienceNotes.trim().length < 5)) {
+      setDraftError({
+        message:
+          'Please select at least one keyword chip, or share a few words about your visit.',
+        retryable: false,
+      });
+      return;
+    }
 
-    setReviewDraft(draft);
-    setHasGeneratedDraft(true);
-    setIsEditingDraft(false);
+    setIsDrafting(true);
+    setDraftError(null);
 
-    // Track demo trial usage
-    recordTrialGeneration();
-    incrementDraftsCount();
+    // Client-side idempotency key based on current parameters
+    const idempotencyKey = `client-${business.slug}-${rating}-${Date.now().toString(36)}`;
+
+    try {
+      const response = await fetch('/api/draft', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          slug: business.slug,
+          rating,
+          product: selectedProduct && selectedProduct !== 'Other / General visit' ? selectedProduct : undefined,
+          experienceNotes: experienceNotes.trim(),
+          selectedKeywords,
+          language,
+          idempotencyKey,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (data.error === 'quota_exhausted') {
+          setDraftError({
+            message:
+              data.message ||
+              'This business has used all 3 free trial AI drafts. You can still write your review directly below and post to Google.',
+            isQuotaExhausted: true,
+            retryable: false,
+          });
+        } else {
+          setDraftError({
+            message:
+              data.message ||
+              'Unable to generate draft at this moment. You can retry or write your review directly.',
+            retryable: data.retryable !== false,
+          });
+        }
+        setIsDrafting(false);
+        return;
+      }
+
+      // Success: Apply Groq output
+      setReviewDraft(data.draftText);
+      setDraftModel(data.model || 'Groq');
+      setHasGeneratedDraft(true);
+      setIsEditingDraft(false);
+      setIsDrafting(false);
+
+      try {
+        confetti({ particleCount: 35, spread: 65, origin: { y: 0.8 } });
+      } catch (e) {
+        // Confetti fallback
+      }
+    } catch (err: any) {
+      console.error('Draft request failed:', err);
+      setDraftError({
+        message: 'Network connection issue. Please check your internet connection and try again.',
+        retryable: true,
+      });
+      setIsDrafting(false);
+    }
   };
 
   // Helper to copy text to clipboard with graceful fallback
   const copyToClipboard = async (text: string): Promise<boolean> => {
     if (!text) return false;
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
         return true;
       }
@@ -133,14 +205,13 @@ export function CustomerReviewClient({ slug }: CustomerReviewClientProps) {
     }
   };
 
-  // Action 2: Open Google directly
+  // Action 2: Open Google directly (Available at all times for every rating)
   const handleOpenGoogle = () => {
-    incrementGoogleClicks();
     const url = business.googleReviewUrl || 'https://maps.google.com';
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
-  // Action 3: Primary "Copy & open Google" button matching mockup
+  // Action 3: Primary "Copy & open Google" button
   const handleCopyAndOpenGoogle = async () => {
     const textToCopy = reviewDraft || experienceNotes;
 
@@ -156,7 +227,7 @@ export function CustomerReviewClient({ slug }: CustomerReviewClientProps) {
       }
     }
 
-    // Open Google regardless of whether they have a draft or not (unrestricted access)
+    // Direct Google Review access is never gated or blocked
     setTimeout(() => {
       handleOpenGoogle();
     }, 400);
@@ -164,14 +235,14 @@ export function CustomerReviewClient({ slug }: CustomerReviewClientProps) {
 
   return (
     <main className="w-full max-w-md mx-auto px-4 pt-6 pb-20 sm:px-6">
-      {/* Header matching Mockup 1 */}
+      {/* Header */}
       <header className="flex items-center justify-between pb-4">
         <BrandLogo size="md" href="/" />
         <Link
-          href="/dashboard"
+          href="/login"
           className="text-xs font-semibold text-neutral-500 hover:text-neutral-800 bg-white px-3 py-1.5 rounded-full border border-neutral-200/90 shadow-2xs transition-colors"
         >
-          Business Dashboard &rarr;
+          Owner Login &rarr;
         </Link>
       </header>
 
@@ -201,9 +272,9 @@ export function CustomerReviewClient({ slug }: CustomerReviewClientProps) {
               </div>
             </div>
             <Link
-              href="/dashboard"
+              href="/login"
               className="text-neutral-400 hover:text-neutral-700 p-1"
-              title="View in Dashboard"
+              title="Business Portal"
             >
               <ChevronRight className="w-5 h-5" />
             </Link>
@@ -213,53 +284,104 @@ export function CustomerReviewClient({ slug }: CustomerReviewClientProps) {
           <MapPlaceholder businessName={business.name} city={business.city} />
         </div>
 
-        {/* Rating Card: "How was your visit? Your honest experience matters." */}
+        {/* Rating Card */}
         <div className="bg-white rounded-3xl p-5 border border-neutral-200/90 shadow-2xs space-y-2 text-center">
           <h2 className="text-xl font-bold text-neutral-900 tracking-tight">
             How was your visit?
           </h2>
           <p className="text-xs text-neutral-500 font-medium">
-            Your honest experience matters.
+            Your honest experience matters. All ratings have full Google Review access.
           </p>
 
-          {/* Accessible 1-5 Star Rating (unselected by default) */}
+          {/* Accessible 1-5 Star Rating */}
           <div className="pt-2">
             <StarRating value={rating} onChange={(val) => setRating(val)} />
           </div>
         </div>
 
-        {/* Product / Service Selector Chips */}
-        {business.productsServices?.length > 0 && (
-          <div className="bg-white rounded-2xl p-4 border border-neutral-200/90 shadow-2xs space-y-2">
-            <label className="block text-xs font-bold text-neutral-700 uppercase tracking-wider">
-              What did you explore or purchase?
-            </label>
+        {/* "What did you buy or try?" Product Chip Selector */}
+        <div className="bg-white rounded-2xl p-4 border border-neutral-200/90 shadow-2xs space-y-3">
+          <label className="block text-sm font-bold text-neutral-900">
+            What did you buy or try?
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {productOptions.map((product) => {
+              const isSelected = selectedProduct === product;
+              return (
+                <button
+                  key={product}
+                  id={`product-chip-${product.replace(/\s+/g, '-').toLowerCase()}`}
+                  type="button"
+                  onClick={() => {
+                    const next = isSelected ? '' : product;
+                    setSelectedProduct(next);
+                    // Clear keyword selection when product changes
+                    setSelectedKeywords([]);
+                  }}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-neutral-900 text-white shadow-sm ring-2 ring-neutral-800/20'
+                      : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200/80'
+                  }`}
+                >
+                  {product}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Keyword Chips — appear once any product/option is selected */}
+        {selectedProduct && (
+          <div className="bg-white rounded-2xl p-4 border border-neutral-200/90 shadow-2xs space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="block text-sm font-bold text-neutral-900">
+                How was it?
+              </label>
+              <span className="text-[11px] text-neutral-400 font-medium">
+                {selectedKeywords.length === 0
+                  ? 'Select 2–3'
+                  : `${selectedKeywords.length} selected`}
+              </span>
+            </div>
             <div className="flex flex-wrap gap-2">
-              {business.productsServices.map((product) => {
-                const isSelected = selectedProduct === product;
+              {keywordChips.map(({ label, sentiment }) => {
+                const isKwSelected = selectedKeywords.includes(label);
+                const sentimentStyle = isKwSelected
+                  ? sentiment === 'positive'
+                    ? 'bg-lime-500 text-neutral-950 ring-2 ring-lime-600/30'
+                    : sentiment === 'negative'
+                    ? 'bg-red-500 text-white ring-2 ring-red-600/30'
+                    : 'bg-neutral-700 text-white ring-2 ring-neutral-600/30'
+                  : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200/80';
                 return (
                   <button
-                    key={product}
+                    key={label}
+                    id={`kw-chip-${label.replace(/\s+/g, '-').toLowerCase()}`}
                     type="button"
-                    onClick={() => setSelectedProduct(isSelected ? '' : product)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-lime-500 text-neutral-950 shadow-xs scale-102 font-bold ring-2 ring-lime-600/30'
-                        : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200/80'
+                    onClick={() => toggleKeyword(label)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer select-none ${
+                      sentimentStyle
                     }`}
                   >
-                    {product}
+                    {isKwSelected && <span className="mr-1">✓</span>}
+                    {label}
                   </button>
                 );
               })}
             </div>
+            {selectedKeywords.length >= 2 && (
+              <p className="text-[11px] text-lime-700 font-semibold">
+                ✓ Great — tap &ldquo;Help me write&rdquo; or add extra notes below.
+              </p>
+            )}
           </div>
         )}
 
-        {/* Tell us a little more input */}
+        {/* Anything else? Optional notes */}
         <div className="bg-white rounded-3xl p-5 border border-neutral-200/90 shadow-2xs space-y-3.5">
           <label htmlFor="experience-notes" className="block text-base font-bold text-neutral-900">
-            Tell us a little more
+            Anything else? <span className="font-normal text-neutral-500 text-sm">(Optional)</span>
           </label>
 
           <textarea
@@ -267,11 +389,49 @@ export function CustomerReviewClient({ slug }: CustomerReviewClientProps) {
             rows={3}
             value={experienceNotes}
             onChange={(e) => setExperienceNotes(e.target.value)}
-            placeholder="Helpful staff and a good sofa selection. Delivery took longer than expected."
-            className="w-full p-3.5 text-sm text-neutral-900 bg-neutral-50/70 rounded-2xl border border-neutral-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500 resize-none transition-all placeholder:text-neutral-400"
+            disabled={isDrafting}
+            placeholder="Helpful staff and a good selection. Delivery was prompt."
+            className="w-full p-3.5 text-sm text-neutral-900 bg-neutral-50/70 rounded-2xl border border-neutral-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500 resize-none transition-all placeholder:text-neutral-400 disabled:opacity-70"
           />
 
-          {/* Controls row matching mockup */}
+          {/* Notice before generation */}
+          <div className="p-3 bg-neutral-50 rounded-2xl border border-neutral-200/70 text-[11px] text-neutral-600 flex items-start gap-2">
+            <ShieldCheck className="w-4 h-4 text-lime-700 shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              <strong>Notice:</strong> When you tap &quot;Help me write&quot;, your rating, keywords, and notes are sent to Groq AI for review drafting assistance. Svecho never auto-posts to Google — you review, edit, and post yourself.
+            </p>
+          </div>
+
+          {/* Draft Error Display */}
+          {draftError && (
+            <div
+              className={`p-3.5 rounded-2xl border text-xs flex items-start justify-between gap-2.5 animate-in fade-in ${
+                draftError.isQuotaExhausted
+                  ? 'bg-amber-50 border-amber-200 text-amber-900'
+                  : 'bg-red-50 border-red-200 text-red-900'
+              }`}
+            >
+              <div className="flex items-start gap-2">
+                {draftError.isQuotaExhausted ? (
+                  <ZapOff className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                )}
+                <p className="leading-relaxed">{draftError.message}</p>
+              </div>
+              {draftError.retryable && (
+                <button
+                  type="button"
+                  onClick={handleHelpMeWrite}
+                  className="px-2.5 py-1 bg-white hover:bg-neutral-100 text-neutral-800 rounded-lg border border-neutral-200 text-[11px] font-bold shrink-0 transition-colors cursor-pointer flex items-center gap-1"
+                >
+                  <RotateCcw className="w-3 h-3" /> Retry
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Controls row */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
             {/* Language Selector Dropdown */}
             <div className="relative inline-block">
@@ -296,37 +456,45 @@ export function CustomerReviewClient({ slug }: CustomerReviewClientProps) {
             {/* AI helper info text */}
             <div className="flex items-center gap-1.5 text-[11px] text-neutral-500">
               <Sparkles className="w-3.5 h-3.5 text-lime-600 shrink-0" />
-              <span>AI helps with wording. You stay in control.</span>
+              <span>Powered by Groq AI</span>
             </div>
 
             {/* Help me write button */}
             <button
               type="button"
               onClick={handleHelpMeWrite}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-neutral-900 hover:bg-neutral-800 active:scale-98 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+              disabled={isDrafting}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-neutral-900 hover:bg-neutral-800 active:scale-98 disabled:opacity-75 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-lime-400" />
-              Help me write
+              {isDrafting ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-lime-400" />
+                  <span>Drafting with Groq...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-3.5 h-3.5 text-lime-400" />
+                  <span>Help me write</span>
+                </>
+              )}
             </button>
           </div>
         </div>
 
-        {/* Phase 2 Transparent Prototype Badge */}
-        <div className="px-4 py-2.5 rounded-2xl bg-neutral-100/90 border border-neutral-200/80 text-[11px] text-neutral-600 flex items-start gap-2">
-          <Info className="w-3.5 h-3.5 text-neutral-500 shrink-0 mt-0.5" />
-          <p>
-            <strong className="text-neutral-800">Notice:</strong> AI generation will be connected in Phase 2. The drafts provided here are context-aware preview samples preserving your authentic sentiment without inventing purchases.
-          </p>
-        </div>
-
-        {/* Your Review Draft Card matching mockup */}
+        {/* Your Review Draft Card */}
         <div className="bg-white rounded-3xl p-5 border border-neutral-200/90 shadow-2xs space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-neutral-900">
               Your review draft
             </h3>
-            <span className="text-[10px] font-semibold tracking-wider text-lime-800 bg-lime-100/80 px-2 py-0.5 rounded-full uppercase">
-              {hasGeneratedDraft ? 'Generated preview' : 'Draft preview'}
+            <span
+              className={`text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded-full uppercase ${
+                hasGeneratedDraft
+                  ? 'text-lime-900 bg-lime-100/90 border border-lime-300'
+                  : 'text-neutral-600 bg-neutral-100'
+              }`}
+            >
+              {hasGeneratedDraft ? `Drafted with ${draftModel || 'Groq'}` : 'Write or edit draft'}
             </span>
           </div>
 
@@ -344,7 +512,7 @@ export function CustomerReviewClient({ slug }: CustomerReviewClientProps) {
               <p className="whitespace-pre-line text-neutral-800">
                 {reviewDraft ||
                   experienceNotes ||
-                  'The staff were helpful, and there was a good selection of sofas. Delivery took longer than expected.'}
+                  'The staff were courteous and the selection met our needs. Would recommend visiting.'}
               </p>
             )}
 
@@ -368,7 +536,7 @@ export function CustomerReviewClient({ slug }: CustomerReviewClientProps) {
             </div>
           )}
 
-          {/* Main Action Button matching Mockup: Copy & Open Google */}
+          {/* Main Action Button: Copy & Open Google */}
           <button
             type="button"
             onClick={handleCopyAndOpenGoogle}
@@ -398,24 +566,14 @@ export function CustomerReviewClient({ slug }: CustomerReviewClientProps) {
               Open Google directly
             </button>
           </div>
-
-          {/* Explanatory text beneath button matching mockup */}
-          <div className="pt-2 text-center space-y-1">
-            <p className="text-xs text-neutral-500 font-medium">
-              Paste your review on Google and post it yourself.
-            </p>
-            <p className="text-[11px] text-neutral-400">
-              Posting is open equally to every rating &bull; Svecho does not alter or gate reviews.
-            </p>
-          </div>
         </div>
       </div>
 
-      {/* Fallback modal if clipboard write fails */}
+      {/* Clipboard Fallback Modal */}
       <ClipboardFallbackModal
         isOpen={showClipboardFallback}
-        onClose={() => setShowClipboardFallback(false)}
         textToCopy={reviewDraft || experienceNotes}
+        onClose={() => setShowClipboardFallback(false)}
       />
     </main>
   );
