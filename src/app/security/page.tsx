@@ -33,56 +33,56 @@ export default function SecurityPage() {
           Security &amp; Responsible Use
         </h1>
         <p className="text-sm text-neutral-600 leading-relaxed max-w-xl">
-          Svecho is built with practical security safeguards and strict review-integrity principles. We do not claim absolute security or formal certifications; instead, we implement verified technical controls.
+          Svecho is built with practical security safeguards and strict review-integrity principles. We do not claim absolute security or formal certifications; instead, we implement practical technical and operational controls.
         </p>
       </div>
 
       <div className="space-y-6">
-        {/* Verified Technical Controls Card */}
+        {/* Security & Data Protection Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-neutral-200/90 shadow-2xs space-y-6">
           <h2 className="text-lg font-bold text-neutral-900 tracking-tight flex items-center gap-2">
             <Lock className="w-4 h-4 text-neutral-800" />
-            <span>Verified Technical Controls</span>
+            <span>Security &amp; Data Protection</span>
           </h2>
 
           <div className="space-y-4 text-xs sm:text-sm text-neutral-600">
             <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80 space-y-1.5">
               <h3 className="font-bold text-neutral-900 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-lime-600 shrink-0" />
-                <span>PostgreSQL Row Level Security (RLS)</span>
+                <span>Account Privacy</span>
               </h3>
               <p className="leading-relaxed">
-                Owner profiles and business configurations are protected by database-level Row Level Security policies. Each business owner can only query and modify their own records.
+                Access controls help protect business account information. Business owners can access and manage only the records associated with their own accounts.
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80 space-y-1.5">
               <h3 className="font-bold text-neutral-900 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-lime-600 shrink-0" />
-                <span>Sanitized Public Endpoints</span>
+                <span>Controlled Public Information</span>
               </h3>
               <p className="leading-relaxed">
-                Visitors accessing public review pages (<code>/r/[slug]</code>) only receive public presentation fields (business name, category, products, keywords, city, and Google link). Owner IDs, credentials, and internal usage statistics are never selected or returned.
+                Public review pages display relevant business details for customers. Private account information, sign-in credentials, and internal usage data are excluded from these pages.
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80 space-y-1.5">
               <h3 className="font-bold text-neutral-900 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-lime-600 shrink-0" />
-                <span>Salted IP Hashing for Rate Limiting</span>
+                <span>Misuse Prevention</span>
               </h3>
               <p className="leading-relaxed">
-                To prevent automated quota exhaustion and denial-of-service attacks, incoming drafting requests are rate-limited using a salted SHA-256 hash of the visitor&apos;s IP address. Raw visitor IP addresses are not stored in database records.
+                We apply usage limits and technical safeguards to help reduce automated misuse and maintain service availability. These measures use a pseudonymous identifier derived from your IP address; raw IP addresses are not stored in our draft records.
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80 space-y-1.5">
               <h3 className="font-bold text-neutral-900 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-lime-600 shrink-0" />
-                <span>Encrypted Transport &amp; Authentication</span>
+                <span>Secure Connections &amp; Sign-In</span>
               </h3>
               <p className="leading-relaxed">
-                All web traffic and Google Review destination links require HTTPS. Business owner session tokens are managed via secure Supabase SSR authentication cookies.
+                We use HTTPS to encrypt information transmitted between your browser and Svecho. Secure sign-in and session management help protect access to business accounts.
               </p>
             </div>
           </div>

@@ -4,7 +4,6 @@ import { BrandLogo } from '@/components/BrandLogo';
 import {
   Store,
   LayoutDashboard,
-  Sparkles,
   ArrowRight,
   UserPlus,
   LogIn,
@@ -34,11 +33,6 @@ export default function HomePage() {
 
       {/* Hero Section */}
       <div className="space-y-4 mb-8 text-center sm:text-left">
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-lime-50 border border-lime-200 rounded-full text-xs font-semibold text-lime-800">
-          <Sparkles className="w-3.5 h-3.5 text-lime-600" />
-          <span>In-Store Review Companion</span>
-        </div>
-
         <h1 className="text-4xl sm:text-5xl font-black text-neutral-900 tracking-tight leading-tight">
           Turn genuine customer visits into{' '}
           <span className="text-lime-600 doodle-underline">honest reviews.</span>
