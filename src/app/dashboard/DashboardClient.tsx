@@ -373,6 +373,20 @@ export function DashboardClient({
                 <LogOut className="w-3.5 h-3.5" />
                 <span>{isLoggingOut ? 'Signing out...' : 'Sign Out of Account'}</span>
               </button>
+
+              <div className="flex items-center justify-center gap-4 text-[11px] text-neutral-500 pt-1">
+                <Link href="/terms" className="hover:text-neutral-900 underline underline-offset-2">
+                  Terms
+                </Link>
+                <span>&bull;</span>
+                <Link href="/privacy" className="hover:text-neutral-900 underline underline-offset-2">
+                  Privacy
+                </Link>
+                <span>&bull;</span>
+                <Link href="/contact" className="hover:text-neutral-900 underline underline-offset-2">
+                  Contact
+                </Link>
+              </div>
             </div>
           </div>
         </div>

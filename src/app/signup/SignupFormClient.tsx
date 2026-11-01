@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useActionState } from 'react';
+import Link from 'next/link';
 import { signupAction } from '@/lib/auth/actions';
 import { Store, Mail, Lock, UserPlus, AlertCircle, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
 
@@ -105,6 +106,17 @@ export function SignupFormClient() {
             </>
           )}
         </button>
+
+        <p className="text-[11px] text-neutral-500 text-center leading-relaxed pt-1">
+          By creating an account, you agree to our{' '}
+          <Link href="/terms" className="underline underline-offset-2 font-semibold text-neutral-800 hover:text-lime-700">
+            Terms &amp; Conditions
+          </Link>{' '}
+          and acknowledge our{' '}
+          <Link href="/privacy" className="underline underline-offset-2 font-semibold text-neutral-800 hover:text-lime-700">
+            Privacy Policy
+          </Link>.
+        </p>
       </form>
     </div>
   );

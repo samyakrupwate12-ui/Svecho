@@ -397,7 +397,14 @@ export function CustomerReviewClient({ business }: CustomerReviewClientProps) {
           <div className="p-3 bg-neutral-50 rounded-2xl border border-neutral-200/70 text-[11px] text-neutral-600 flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 text-lime-700 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              AI-assisted draft — review and edit before posting. Svecho never auto-posts to Google — you review, edit, and post yourself.
+              AI-assisted draft — review and edit before posting. Inputs are processed by an AI service and draft/request records are stored to provide the draft and prevent abuse. Svecho never auto-posts to Google. See our{' '}
+              <Link
+                href="/privacy"
+                target="_blank"
+                className="font-semibold text-neutral-800 underline underline-offset-2 hover:text-lime-700"
+              >
+                Privacy Policy
+              </Link>.
             </p>
           </div>
 

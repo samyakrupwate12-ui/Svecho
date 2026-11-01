@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { DoodleBackground } from "@/components/DoodleBackground";
+import { SiteFooter } from "@/components/SiteFooter";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -35,7 +36,10 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#fbf9f5] text-neutral-900 font-sans antialiased selection:bg-lime-200 selection:text-neutral-900">
         <DoodleBackground />
         <div className="relative z-10 min-h-screen flex flex-col justify-between">
-          {children}
+          <div className="flex-1 flex flex-col">
+            {children}
+          </div>
+          <SiteFooter />
         </div>
       </body>
     </html>
