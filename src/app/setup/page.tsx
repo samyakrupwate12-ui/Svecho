@@ -1,13 +1,27 @@
 import React, { Suspense } from 'react';
 import { redirect } from 'next/navigation';
+import { connection } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getOwnerBusinessProfile } from '@/lib/business/actions';
 import { SetupFormClient } from './SetupFormClient';
 import { DEFAULT_BUSINESS, BusinessProfile } from '@/types/business';
+import { Loader2 } from 'lucide-react';
 
-export const instant = false;
+function SetupLoadingSkeleton() {
+  return (
+    <div className="w-full max-w-xl mx-auto px-4 py-16 text-center text-xs text-neutral-400">
+      <div className="flex flex-col items-center gap-2">
+        <Loader2 className="w-6 h-6 animate-spin text-lime-600" />
+        <span>Loading setup…</span>
+      </div>
+    </div>
+  );
+}
 
-export default async function BusinessSetupPage() {
+async function SetupContent() {
+  // Ensure server-side authentication runs at request time
+  await connection();
+
   const isSupabaseConfigured = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
@@ -40,34 +54,26 @@ export default async function BusinessSetupPage() {
     };
 
     return (
-      <Suspense
-        fallback={
-          <div className="w-full max-w-xl mx-auto px-4 py-16 text-center text-xs text-neutral-400">
-            Loading setup...
-          </div>
-        }
-      >
-        <SetupFormClient
-          initialProfile={profile || fallbackForOwner}
-          isDemoFallback={false}
-        />
-      </Suspense>
+      <SetupFormClient
+        initialProfile={profile || fallbackForOwner}
+        isDemoFallback={false}
+      />
     );
   }
 
   // Local demo fallback if running without Supabase env vars configured
   return (
-    <Suspense
-      fallback={
-        <div className="w-full max-w-xl mx-auto px-4 py-16 text-center text-xs text-neutral-400">
-          Loading setup...
-        </div>
-      }
-    >
-      <SetupFormClient
-        initialProfile={DEFAULT_BUSINESS}
-        isDemoFallback={true}
-      />
+    <SetupFormClient
+      initialProfile={DEFAULT_BUSINESS}
+      isDemoFallback={true}
+    />
+  );
+}
+
+export default function BusinessSetupPage() {
+  return (
+    <Suspense fallback={<SetupLoadingSkeleton />}>
+      <SetupContent />
     </Suspense>
   );
 }

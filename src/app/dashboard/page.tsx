@@ -1,13 +1,27 @@
 import React, { Suspense } from 'react';
 import { redirect } from 'next/navigation';
+import { connection } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getOwnerBusinessProfile } from '@/lib/business/actions';
 import { DashboardClient } from './DashboardClient';
 import { DEFAULT_BUSINESS } from '@/types/business';
+import { Loader2 } from 'lucide-react';
 
-export const instant = false;
+function DashboardLoadingSkeleton() {
+  return (
+    <div className="w-full min-h-screen flex items-center justify-center p-6 text-neutral-400">
+      <div className="flex flex-col items-center gap-2">
+        <Loader2 className="w-6 h-6 animate-spin text-lime-600" />
+        <span className="text-xs font-medium">Loading dashboard…</span>
+      </div>
+    </div>
+  );
+}
 
-export default async function BusinessDashboardPage() {
+async function DashboardContent() {
+  // Ensure server-side authentication runs at request time
+  await connection();
+
   const isSupabaseConfigured = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
@@ -47,5 +61,13 @@ export default async function BusinessDashboardPage() {
       userEmail="demo@svecho.local"
       isDemoFallback={true}
     />
+  );
+}
+
+export default function BusinessDashboardPage() {
+  return (
+    <Suspense fallback={<DashboardLoadingSkeleton />}>
+      <DashboardContent />
+    </Suspense>
   );
 }
