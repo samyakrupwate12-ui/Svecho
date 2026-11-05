@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getPublicBusinessProfileBySlug } from '@/lib/business/actions';
+import { getPublicBusinessProfileBySlug, getBusinessPremiumAccess } from '@/lib/business/actions';
 import { isGroqConfigured } from '@/lib/groq/client';
 import { generateGroqReviewDraft } from '@/lib/groq/service';
 import { reserveDraftQuota, commitDraftQuota, releaseDraftQuota, isUnlimitedTestingEnabled } from '@/lib/gemini/quota';
@@ -106,7 +106,14 @@ export async function POST(request: NextRequest) {
         ? providedKey
         : crypto.createHash('sha256').update(`${cleanSlug}:${numRating}:${cleanNotes}:${language}`).digest('hex');
 
-    // 9. Atomic Quota Reservation (bypassed when AI_DRAFTS_UNLIMITED_TESTING=true)
+    // 9. Check business Premium access and atomic quota reservation
+    const premiumAccess = await getBusinessPremiumAccess(cleanSlug);
+    const effectiveQuota = isUnlimitedTestingEnabled()
+      ? Number.MAX_SAFE_INTEGER
+      : premiumAccess.isPremium
+      ? 10
+      : 3;
+
     const reservation = await reserveDraftQuota({
       slug: cleanSlug,
       idempotencyKey,
@@ -114,7 +121,7 @@ export async function POST(request: NextRequest) {
       rating: numRating,
       language,
       product: product ? String(product).slice(0, 100) : undefined,
-      maxQuota: isUnlimitedTestingEnabled() ? Number.MAX_SAFE_INTEGER : 10,
+      maxQuota: effectiveQuota,
     });
 
     // Idempotent replay: return cached draft if already generated with this key
@@ -128,12 +135,13 @@ export async function POST(request: NextRequest) {
 
     if (!reservation.allowed) {
       if (reservation.quotaExhausted) {
+        const defaultExhaustedMsg = premiumAccess.isPremium
+          ? 'This business has reached its limit of 10 AI drafts. You can still write your review directly and post to Google.'
+          : 'This business has reached its limit of 3 free trial AI drafts. You can still write your review directly and post to Google.';
         return NextResponse.json(
           {
             error: 'quota_exhausted',
-            message:
-              reservation.errorMessage ||
-              'This business has reached its limit of 3 free trial AI drafts. You can still write your review directly and post to Google.',
+            message: reservation.errorMessage || defaultExhaustedMsg,
             quotaExhausted: true,
           },
           { status: 403 }

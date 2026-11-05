@@ -17,6 +17,12 @@ export default function HomePage() {
         <BrandLogo size="lg" href="/" />
         <div className="flex items-center gap-2">
           <Link
+            href="/pricing"
+            className="text-xs font-semibold text-neutral-700 hover:text-neutral-900 px-3 py-1.5 rounded-full hover:bg-neutral-100 transition-colors"
+          >
+            Pricing
+          </Link>
+          <Link
             href="/login"
             className="text-xs font-semibold text-neutral-700 hover:text-neutral-900 px-3 py-1.5 rounded-full hover:bg-neutral-100 transition-colors"
           >

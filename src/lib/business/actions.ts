@@ -36,6 +36,9 @@ function mapDbToBusinessProfile(row: Record<string, any>): BusinessProfile {
     createdAt: row.created_at,
     draftsCreated: row.drafts_created ?? 0,
     googleClicks: row.google_clicks ?? 0,
+    premiumPlanId: row.premium_plan_id ?? null,
+    premiumExpiresAt: row.premium_expires_at ?? null,
+    premiumLifetime: row.premium_lifetime ?? false,
   };
 }
 
@@ -209,10 +212,42 @@ export async function saveOwnerBusinessAction(
 }
 
 /**
- * Public accessor for customer review page /r/[slug].
- * Never exposes owner_id or account data.
- * Returns null if the slug does not exist so the caller can trigger notFound().
+ * Checks whether a business by slug has active Premium access.
+ * Respects lifetime status and expiration timestamp.
  */
+export async function getBusinessPremiumAccess(slug: string): Promise<{
+  isPremium: boolean;
+  planId: string | null;
+  lifetime: boolean;
+  expiresAt: string | null;
+}> {
+  if (!isSupabaseConfigured()) {
+    return { isPremium: false, planId: null, lifetime: false, expiresAt: null };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('businesses')
+    .select('premium_plan_id, premium_expires_at, premium_lifetime')
+    .eq('slug', slug.toLowerCase().trim())
+    .maybeSingle();
+
+  if (error || !data) {
+    return { isPremium: false, planId: null, lifetime: false, expiresAt: null };
+  }
+
+  const isLifetime = Boolean(data.premium_lifetime);
+  const expiresAt = data.premium_expires_at;
+  const isExpired = expiresAt ? new Date(expiresAt) <= new Date() : true;
+  const isPremium = isLifetime || !isExpired;
+
+  return {
+    isPremium,
+    planId: data.premium_plan_id ?? null,
+    lifetime: isLifetime,
+    expiresAt: expiresAt ?? null,
+  };
+}
 export async function getPublicBusinessProfileBySlug(
   slug: string
 ): Promise<PublicBusinessProfile | null> {

@@ -23,13 +23,32 @@ import {
   X,
   LogOut,
   Clock,
-  Inbox
+  Inbox,
+  Crown,
+  ArrowRight,
 } from 'lucide-react';
 
 interface DashboardClientProps {
   initialProfile: BusinessProfile;
   userEmail: string | null;
   isDemoFallback?: boolean;
+}
+
+/** Returns a human-readable expiry string or null for lifetime */
+function formatExpiry(profile: BusinessProfile): string | null {
+  if (profile.premiumLifetime) return 'Lifetime access — no expiry';
+  if (!profile.premiumExpiresAt) return null;
+  const expiry = new Date(profile.premiumExpiresAt);
+  const now = new Date();
+  if (expiry <= now) return null; // expired
+  return `Valid until ${expiry.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+}
+
+/** Returns true if the user currently has active Premium access */
+function isPremiumActive(profile: BusinessProfile): boolean {
+  if (profile.premiumLifetime) return true;
+  if (!profile.premiumExpiresAt) return false;
+  return new Date(profile.premiumExpiresAt) > new Date();
 }
 
 export function DashboardClient({
@@ -49,6 +68,11 @@ export function DashboardClient({
 
   const draftsCount = profile.draftsCreated ?? 0;
   const clicksCount = profile.googleClicks ?? 0;
+  const premiumActive = isPremiumActive(profile);
+  const expiryLabel = formatExpiry(profile);
+  const planLabel = profile.premiumPlanId === 'yearly' ? '1 Year' :
+                    profile.premiumPlanId === 'two_years' ? '2 Years' :
+                    profile.premiumPlanId === 'lifetime' ? 'Lifetime' : null;
 
   return (
     <div className="w-full min-h-screen flex flex-col justify-between">
@@ -244,40 +268,76 @@ export function DashboardClient({
             {/* "Turn visits into voices" QR Card */}
             <QrCodeCard slug={profile.slug} businessName={profile.name} />
 
-            {/* Trial Tier Display: Honest Starter Tier State */}
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-neutral-200/90 shadow-2xs space-y-2.5">
-              <div className="flex items-center justify-between text-xs">
-                <div className="space-y-0.5">
-                  <span className="font-bold text-neutral-800">
-                    {Math.min(3, draftsCount)} / 3 free trial generations used
+            {/* Subscription / Plan Status */}
+            {premiumActive ? (
+              /* Active Premium */
+              <div className="bg-white rounded-2xl p-4 sm:p-5 border border-lime-200 shadow-2xs space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-1.5">
+                      <Crown className="w-3.5 h-3.5 text-lime-600" />
+                      <span className="font-bold text-neutral-800">
+                        Svecho Premium{planLabel ? ` — ${planLabel}` : ''}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-neutral-500">
+                      {expiryLabel ?? 'Premium access active'}
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-lime-100 text-lime-800">
+                    Active
                   </span>
-                  <p className="text-[11px] text-neutral-400">
-                    Starter tier: 3 AI generations included
-                  </p>
                 </div>
-                <span
-                  className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
-                    draftsCount >= 3 ? 'bg-amber-100 text-amber-800' : 'bg-neutral-100 text-neutral-600'
-                  }`}
+
+                {/* Draft usage */}
+                <div className="pt-1 border-t border-neutral-100">
+                  <div className="flex items-center justify-between text-[11px] text-neutral-500 mb-1.5">
+                    <span>AI drafts used</span>
+                    <span className="font-semibold text-neutral-700">{draftsCount} generated</span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* Trial / No plan */
+              <div className="bg-white rounded-2xl p-4 sm:p-5 border border-neutral-200/90 shadow-2xs space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <div className="space-y-0.5">
+                    <span className="font-bold text-neutral-800">
+                      {Math.min(3, draftsCount)} / 3 free trial drafts used
+                    </span>
+                    <p className="text-[11px] text-neutral-400">
+                      Starter trial: 3 AI-assisted drafts included
+                    </p>
+                  </div>
+                  <span
+                    className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                      draftsCount >= 3 ? 'bg-amber-100 text-amber-800' : 'bg-neutral-100 text-neutral-600'
+                    }`}
+                  >
+                    {draftsCount >= 3 ? 'Quota Reached' : 'Free Trial'}
+                  </span>
+                </div>
+
+                {/* Progress bar with lime fill */}
+                <div className="w-full h-2 bg-neutral-100 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      draftsCount >= 3 ? 'bg-amber-500' : 'bg-lime-500'
+                    }`}
+                    style={{ width: `${Math.min(100, (draftsCount / 3) * 100)}%` }}
+                  />
+                </div>
+
+                {/* Upgrade CTA */}
+                <Link
+                  href="/pricing"
+                  className="flex items-center justify-between w-full mt-1 px-3 py-2.5 bg-neutral-900 hover:bg-neutral-800 text-white rounded-xl text-xs font-bold transition-all shadow-xs group"
                 >
-                  {draftsCount >= 3 ? 'Quota Reached' : 'Starter Trial'}
-                </span>
+                  <span>Upgrade to Premium</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
               </div>
-
-              {/* Progress bar with lime fill */}
-              <div className="w-full h-2 bg-neutral-100 rounded-full overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all duration-300 ${
-                    draftsCount >= 3 ? 'bg-amber-500' : 'bg-lime-500'
-                  }`}
-                  style={{ width: `${Math.min(100, (draftsCount / 3) * 100)}%` }}
-                />
-              </div>
-
-              <p className="text-[11px] text-neutral-400 pt-1">
-                Notice: Subscription upgrades and payment checkout will be available in future phases.
-              </p>
-            </div>
+            )}
           </div>
         )}
       </main>
@@ -316,7 +376,7 @@ export function DashboardClient({
               </div>
 
               <div>
-                <span className="font-semibold text-neutral-400 uppercase tracking-wider text-[10px]">Category & Subcategory</span>
+                <span className="font-semibold text-neutral-400 uppercase tracking-wider text-[10px]">Category &amp; Subcategory</span>
                 <p className="text-neutral-800">{profile.category} &bull; {profile.subcategory}</p>
               </div>
 
@@ -344,6 +404,17 @@ export function DashboardClient({
               <div>
                 <span className="font-semibold text-neutral-400 uppercase tracking-wider text-[10px]">Google Review URL</span>
                 <p className="font-mono text-[11px] text-lime-700 truncate">{profile.googleReviewUrl}</p>
+              </div>
+
+              {/* Subscription status in drawer */}
+              <div>
+                <span className="font-semibold text-neutral-400 uppercase tracking-wider text-[10px]">Plan</span>
+                <p className="text-neutral-800">
+                  {premiumActive
+                    ? `Premium${planLabel ? ` — ${planLabel}` : ''}`
+                    : 'Free Trial'}
+                </p>
+                {expiryLabel && <p className="text-[11px] text-neutral-500 mt-0.5">{expiryLabel}</p>}
               </div>
             </div>
 
@@ -375,6 +446,10 @@ export function DashboardClient({
               </button>
 
               <div className="flex items-center justify-center gap-4 text-[11px] text-neutral-500 pt-1">
+                <Link href="/pricing" className="hover:text-neutral-900 underline underline-offset-2">
+                  Pricing
+                </Link>
+                <span>&bull;</span>
                 <Link href="/terms" className="hover:text-neutral-900 underline underline-offset-2">
                   Terms
                 </Link>

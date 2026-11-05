@@ -13,6 +13,12 @@ export interface BusinessProfile {
   createdAt: string;
   draftsCreated?: number;
   googleClicks?: number;
+  /** null = not on a paid plan or plan expired */
+  premiumPlanId?: string | null;
+  /** ISO string of when Premium expires, or null for lifetime/no premium */
+  premiumExpiresAt?: string | null;
+  /** true = lifetime access, never expires */
+  premiumLifetime?: boolean;
 }
 
 export interface PublicBusinessProfile {

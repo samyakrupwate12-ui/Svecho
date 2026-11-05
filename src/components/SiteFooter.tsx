@@ -46,6 +46,9 @@ export function SiteFooter() {
             <Link href="/about" className="hover:text-neutral-900 transition-colors">
               About
             </Link>
+            <Link href="/pricing" className="hover:text-neutral-900 transition-colors">
+              Pricing
+            </Link>
             <Link href="/terms" className="hover:text-neutral-900 transition-colors">
               Terms &amp; Conditions
             </Link>
