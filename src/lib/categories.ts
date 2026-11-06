@@ -51,6 +51,20 @@ export const BUSINESS_CATEGORIES: CategoryConfig[] = [
     suggestedKeywords: ['Experienced stylists', 'Relaxing ambiance', 'Clean tools', 'Personalized consultation', 'Premium products']
   },
   {
+    id: 'gym',
+    name: 'Gym',
+    subcategories: [
+      'Gym & Fitness Centre',
+      'Strength Training & Bodybuilding',
+      'Personal Training',
+      'Functional Fitness & Cross Training',
+      'Yoga & Pilates',
+      'Zumba & Group Fitness'
+    ],
+    suggestedProducts: ['Gym membership', 'Personal training', 'Strength training', 'Cardio training', 'Group fitness classes', 'Fitness assessment'],
+    suggestedKeywords: ['Fitness equipment', 'Trainer guidance', 'Workout space', 'Cleanliness', 'Class variety', 'Membership options']
+  },
+  {
     id: 'retail',
     name: 'Retail',
     subcategories: [
