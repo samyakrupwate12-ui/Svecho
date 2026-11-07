@@ -72,6 +72,7 @@ export function DashboardClient({
   const expiryLabel = formatExpiry(profile);
   const planLabel = profile.premiumPlanId === 'yearly' ? '1 Year' :
                     profile.premiumPlanId === 'two_years' ? '2 Years' :
+                    profile.premiumPlanId === 'three_years' ? '3 Years' :
                     profile.premiumPlanId === 'lifetime' ? 'Lifetime' : null;
 
   return (
@@ -481,3 +482,4 @@ export function DashboardClient({
     </div>
   );
 }
+

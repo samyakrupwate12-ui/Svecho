@@ -11,7 +11,7 @@
  *   Mark discontinued plans as `active: false` instead.
  */
 
-export type PlanId = 'yearly' | 'two_years' | 'lifetime';
+export type PlanId = 'yearly' | 'two_years' | 'three_years' | 'lifetime';
 
 export interface Plan {
   id: PlanId;
@@ -46,8 +46,8 @@ export const PLANS: Record<PlanId, Plan> = {
   yearly: {
     id: 'yearly',
     name: '1 Year',
-    amountPaise: 59900,
-    priceDisplay: '₹599',
+    amountPaise: 99900,
+    priceDisplay: '₹999',
     validityLabel: '1 year',
     description: 'Svecho Premium — 1 Year',
     active: true,
@@ -56,9 +56,10 @@ export const PLANS: Record<PlanId, Plan> = {
       'AI-assisted review drafting',
       'Drafts in English, Hindi and Marathi',
       'Personalised business review page',
-      'QR code for customer access',
+      '2 branded QR stickers supplied once',
+      'Initial business setup',
       'Business dashboard and draft usage tracking',
-      'Customer support',
+      'Support throughout your subscription',
     ],
     ctaLabel: 'Get 1 Year',
     durationMonths: 12,
@@ -67,25 +68,50 @@ export const PLANS: Record<PlanId, Plan> = {
   two_years: {
     id: 'two_years',
     name: '2 Years',
-    amountPaise: 99900,
-    priceDisplay: '₹999',
+    amountPaise: 179900,
+    priceDisplay: '₹1,799',
     validityLabel: '2 years',
     description: 'Svecho Premium — 2 Years',
     active: true,
-    badge: 'Best Value',
+    badge: 'Recommended',
     features: [
       '2 years of Svecho Premium access',
       'AI-assisted review drafting',
       'Drafts in English, Hindi and Marathi',
       'Personalised business review page',
-      'QR code for customer access',
+      '2 branded QR stickers supplied once',
+      'Initial business setup',
       'Business dashboard and draft usage tracking',
-      'Customer support',
+      'Support throughout your subscription',
       'Save ₹199 compared with two annual purchases',
     ],
     ctaLabel: 'Get 2 Years',
     durationMonths: 24,
     durationYears: 2,
+  },
+  three_years: {
+    id: 'three_years',
+    name: '3 Years',
+    amountPaise: 249900,
+    priceDisplay: '₹2,499',
+    validityLabel: '3 years',
+    description: 'Svecho Premium — 3 Years',
+    active: true,
+    badge: 'Best Value',
+    features: [
+      '3 years of Svecho Premium access',
+      'AI-assisted review drafting',
+      'Drafts in English, Hindi and Marathi',
+      'Personalised business review page',
+      '2 branded QR stickers supplied once',
+      'Initial business setup',
+      'Business dashboard and draft usage tracking',
+      'Support throughout your subscription',
+      'Save ₹498 compared with three annual purchases',
+    ],
+    ctaLabel: 'Get 3 Years',
+    durationMonths: 36,
+    durationYears: 3,
   },
   lifetime: {
     id: 'lifetime',
@@ -94,7 +120,7 @@ export const PLANS: Record<PlanId, Plan> = {
     priceDisplay: '₹1,299',
     validityLabel: 'Lifetime',
     description: 'Svecho Premium — Lifetime',
-    active: true,
+    active: false,
     badge: 'One-Time Payment',
     features: [
       'Lifetime access to current Premium features',
@@ -113,7 +139,7 @@ export const PLANS: Record<PlanId, Plan> = {
 };
 
 /** Ordered list for display (pricing page, etc.) */
-export const PLAN_LIST: Plan[] = [PLANS.yearly, PLANS.two_years, PLANS.lifetime];
+export const PLAN_LIST: Plan[] = [PLANS.yearly, PLANS.two_years, PLANS.three_years];
 
 /**
  * Resolves a plan by ID. Returns null for unknown or inactive plan IDs.
@@ -186,4 +212,5 @@ export function computeNewExpiry(
 
   return result.toISOString();
 }
+
 

@@ -7,7 +7,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Pricing — Svecho',
-  description: 'Simple, one-time pricing for Svecho Premium. No subscriptions, no automatic renewals. Choose your access period.',
+  description: 'Simple, one-time pricing for Svecho Premium. 1, 2 or 3 years of access with no automatic renewals. Choose your access period.',
   alternates: {
     canonical: 'https://svecho.in/pricing',
   },
@@ -144,9 +144,9 @@ export default function PricingPage() {
 
       {/* One-time purchase note */}
       <div className="bg-white border border-neutral-200 rounded-2xl p-5 mb-8 text-center space-y-1.5">
-        <p className="text-sm font-bold text-neutral-900">These are one-time purchases — not subscriptions.</p>
+        <p className="text-sm font-bold text-neutral-900">Pay once for your chosen subscription period.</p>
         <p className="text-xs text-neutral-500 leading-relaxed">
-          No automatic renewals. Access runs for the purchased duration from the date of payment. Lifetime plans do not expire.
+          No automatic renewals. Access runs for the purchased duration from the date of payment. Renew early to extend your existing expiry date.
           Payment processing is handled securely by Razorpay.
         </p>
       </div>
@@ -158,7 +158,7 @@ export default function PricingPage() {
           {[
             {
               q: 'What does Premium include?',
-              a: 'AI-assisted review drafting in English, Hindi and Marathi, a personalised business review page, a QR code for customer access, and your business dashboard.',
+              a: 'AI-assisted review drafting in English, Hindi and Marathi, a personalised business review page, two branded QR stickers supplied once, initial setup, support throughout your subscription, and your business dashboard.',
             },
             {
               q: 'How does the AI draft quota work?',
@@ -169,8 +169,8 @@ export default function PricingPage() {
               a: 'Yes. You can purchase a new plan at any time. If you have an active plan, the new duration extends from your existing expiry date.',
             },
             {
-              q: 'What is the Lifetime plan?',
-              a: 'Lifetime access covers the current Premium features listed above, with no expiry date and no renewal payments. Future features may be introduced separately.',
+              q: 'Are replacement stickers included?',
+              a: 'Each plan includes two branded QR stickers supplied once. Replacement stickers are charged separately.',
             },
           ].map(({ q, a }, idx) => (
             <div key={idx} className="bg-white border border-neutral-200 rounded-2xl p-4 space-y-1">
@@ -200,4 +200,5 @@ export default function PricingPage() {
     </main>
   );
 }
+
 

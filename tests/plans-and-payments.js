@@ -1,119 +1,16 @@
 const crypto = require('crypto');
 
-// Copy of pure calculation logic from src/lib/plans.ts
-const PLANS = {
-  yearly: {
-    id: 'yearly',
-    name: '1 Year',
-    amountPaise: 59900,
-    priceDisplay: '₹599',
-    validityLabel: '1 year',
-    description: 'Svecho Premium — 1 Year',
-    active: true,
-    features: [
-      '1 year of Svecho Premium access',
-      'AI-assisted review drafting',
-      'Drafts in English, Hindi and Marathi',
-      'Personalised business review page',
-      'QR code for customer access',
-      'Business dashboard and draft usage tracking',
-      'Customer support',
-    ],
-    ctaLabel: 'Get 1 Year',
-    durationMonths: 12,
-    durationYears: 1,
-  },
-  two_years: {
-    id: 'two_years',
-    name: '2 Years',
-    amountPaise: 99900,
-    priceDisplay: '₹999',
-    validityLabel: '2 years',
-    description: 'Svecho Premium — 2 Years',
-    active: true,
-    badge: 'Best Value',
-    features: [
-      '2 years of Svecho Premium access',
-      'AI-assisted review drafting',
-      'Drafts in English, Hindi and Marathi',
-      'Personalised business review page',
-      'QR code for customer access',
-      'Business dashboard and draft usage tracking',
-      'Customer support',
-      'Save ₹199 compared with two annual purchases',
-    ],
-    ctaLabel: 'Get 2 Years',
-    durationMonths: 24,
-    durationYears: 2,
-  },
-  lifetime: {
-    id: 'lifetime',
-    name: 'Lifetime',
-    amountPaise: 129900,
-    priceDisplay: '₹1,299',
-    validityLabel: 'Lifetime',
-    description: 'Svecho Premium — Lifetime',
-    active: true,
-    badge: 'One-Time Payment',
-    features: [
-      'Lifetime access to current Premium features',
-      'AI-assisted review drafting',
-      'Drafts in English, Hindi and Marathi',
-      'Personalised business review page',
-      'QR code for customer access',
-      'Business dashboard and draft usage tracking',
-      'Customer support',
-      'No renewal payments',
-    ],
-    ctaLabel: 'Get Lifetime',
-    durationMonths: null,
-    durationYears: null,
-  },
-};
-
-const PLAN_LIST = [PLANS.yearly, PLANS.two_years, PLANS.lifetime];
-
-function resolvePlan(planId) {
-  if (!planId || !(planId in PLANS)) return null;
-  const plan = PLANS[planId];
-  if (!plan.active) return null;
-  return plan;
-}
-
-function addCalendarYears(base, years) {
-  const result = new Date(base);
-  const originalMonth = base.getMonth();
-  const originalDay = base.getDate();
-
-  result.setFullYear(result.getFullYear() + years);
-
-  if (originalMonth === 1 && originalDay === 29 && result.getMonth() === 2) {
-    result.setDate(0);
-  }
-
-  return result;
-}
-
-function computeNewExpiry(plan, currentExpiryIso) {
-  if (plan.durationMonths === null) {
-    return null;
-  }
-
-  const now = new Date();
-  let base;
-
-  if (currentExpiryIso) {
-    const existing = new Date(currentExpiryIso);
-    base = existing > now ? existing : now;
-  } else {
-    base = now;
-  }
-
-  const years = plan.durationYears ?? (plan.durationMonths ? plan.durationMonths / 12 : 1);
-  const result = addCalendarYears(base, years);
-
-  return result.toISOString();
-}
+// Load the actual TypeScript catalogue so tests exercise production behavior.
+const fs = require('fs');
+const path = require('path');
+const ts = require('typescript');
+const source = fs.readFileSync(path.join(__dirname, '../src/lib/plans.ts'), 'utf8');
+const compiled = ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+}).outputText;
+const catalogue = { exports: {} };
+new Function('exports', 'require', 'module', compiled)(catalogue.exports, require, catalogue);
+const { PLANS, PLAN_LIST, resolvePlan, addCalendarYears, computeNewExpiry } = catalogue.exports;
 
 function assert(condition, message) {
   if (!condition) {
@@ -123,20 +20,26 @@ function assert(condition, message) {
 }
 
 console.log('--- TEST 1: CATALOGUE & PRICES ---');
-assert(PLANS.yearly.amountPaise === 59900, 'Yearly is 59900 paise');
-assert(PLANS.yearly.priceDisplay === '₹599', 'Yearly display is ₹599');
-assert(PLANS.two_years.amountPaise === 99900, 'Two years is 99900 paise');
-assert(PLANS.two_years.priceDisplay === '₹999', 'Two years display is ₹999');
-assert(PLANS.two_years.badge === 'Best Value', 'Two years has Best Value badge');
+assert(PLANS.yearly.amountPaise === 99900, 'Yearly is 99900 paise');
+assert(PLANS.yearly.priceDisplay === '₹999', 'Yearly display is ₹999');
+assert(PLANS.two_years.amountPaise === 179900, 'Two years is 179900 paise');
+assert(PLANS.two_years.priceDisplay === '₹1,799', 'Two years display is ₹1,799');
+assert(PLANS.two_years.badge === 'Recommended', 'Two years has Recommended badge');
 assert(PLANS.lifetime.amountPaise === 129900, 'Lifetime is 129900 paise');
 assert(PLANS.lifetime.priceDisplay === '₹1,299', 'Lifetime display is ₹1,299');
 assert(PLANS.lifetime.badge === 'One-Time Payment', 'Lifetime has One-Time Payment badge');
 assert(PLAN_LIST.length === 3, 'Exactly 3 plans');
+assert(PLAN_LIST.every(plan => plan.active && plan.id !== 'lifetime'), 'Only active fixed-term plans are offered');
+assert(PLANS.three_years.amountPaise === 249900, 'Three years is 249900 paise');
+assert(PLANS.three_years.priceDisplay === '₹2,499', 'Three-year display is ₹2,499');
+assert(PLANS.three_years.durationMonths === 36, 'Three-year order stores 36 months');
+assert(PLANS.three_years.badge === 'Best Value', 'Three years has Best Value badge');
 
 console.log('--- TEST 2: PLAN RESOLUTION ---');
 assert(resolvePlan('yearly').id === 'yearly', 'resolvePlan("yearly") matches');
 assert(resolvePlan('two_years').id === 'two_years', 'resolvePlan("two_years") matches');
-assert(resolvePlan('lifetime').id === 'lifetime', 'resolvePlan("lifetime") matches');
+assert(resolvePlan('lifetime') === null, 'Lifetime is unavailable for new purchases');
+assert(resolvePlan('three_years').id === 'three_years', 'Three-year plan resolves');
 assert(resolvePlan('monthly') === null, 'resolvePlan("monthly") returns null');
 assert(resolvePlan('fake') === null, 'resolvePlan("fake") returns null');
 assert(resolvePlan('') === null, 'resolvePlan("") returns null');
@@ -148,6 +51,9 @@ assert(computeNewExpiry(PLANS.lifetime) === null, 'Lifetime returns null expiry'
 const now = new Date();
 const expYearly = new Date(computeNewExpiry(PLANS.yearly));
 assert(expYearly.getFullYear() === now.getFullYear() + 1, 'Yearly gives 1 calendar year');
+
+const exp3Years = new Date(computeNewExpiry({ durationMonths: 36 }));
+assert(exp3Years.getFullYear() === now.getFullYear() + 3, 'Stored 36-month order grants three years');
 
 const exp2Years = new Date(computeNewExpiry(PLANS.two_years));
 assert(exp2Years.getFullYear() === now.getFullYear() + 2, 'Two years gives 2 calendar years');
@@ -186,4 +92,5 @@ const tamperedSig = crypto.createHmac('sha256', secret).update('order_tampered|'
 assert(expectedSig !== tamperedSig, 'Tampered order signature mismatch');
 
 console.log('--- ALL UNIT TESTS COMPLETED SUCCESSFULLY ---');
+
 
