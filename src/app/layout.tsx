@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { SITE_URL, SITE_DESCRIPTION } from "@/lib/seo";
 import { DoodleBackground } from "@/components/DoodleBackground";
 import { SiteFooter } from "@/components/SiteFooter";
 
@@ -11,11 +12,11 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "svecho by Svest — Draft Genuine Customer Reviews",
-  description: "A mobile-first platform that helps customers turn their genuine in-store experiences into honest, well-worded reviews.",
-  icons: {
-    icon: "/favicon.ico",
-  },
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Svecho | Google Review QR Codes for Local Businesses", template: "%s | Svecho" },
+  description: SITE_DESCRIPTION,
+  applicationName: "Svecho",
+  icons: { icon: "/favicon.ico" },
 };
 
 export const viewport: Viewport = {
@@ -45,3 +46,4 @@ export default function RootLayout({
     </html>
   );
 }
+

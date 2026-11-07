@@ -1,13 +1,12 @@
+import { publicPageMetadata } from '@/lib/seo';
+
+export const metadata = publicPageMetadata("Terms & Conditions", "Read Svecho terms covering subscriptions, owner responsibilities, acceptable use and the limitations of AI-assisted review drafting.", "/terms");
+
 import React from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
 import { FileText, ShieldAlert, Sparkles, Scale, ExternalLink } from 'lucide-react';
-import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'Terms & Conditions — Svecho',
-  description: 'Terms of service, owner account responsibilities, acceptable use, and AI draft limitations for Svecho.',
-};
 
 export default function TermsPage() {
   return (
@@ -163,4 +162,5 @@ export default function TermsPage() {
     </main>
   );
 }
+
 

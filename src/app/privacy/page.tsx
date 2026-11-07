@@ -1,13 +1,12 @@
+import { publicPageMetadata } from '@/lib/seo';
+
+export const metadata = publicPageMetadata("Privacy Policy", "Learn how Svecho handles business account information, customer review drafts, data storage and privacy requests.", "/privacy");
+
 import React from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Shield, Lock, Database, Cpu, Cookie, UserX, ExternalLink } from 'lucide-react';
-import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy — Svecho',
-  description: 'How Svecho processes and stores data for business owners and visiting customers.',
-};
 
 export default function PrivacyPage() {
   return (
@@ -246,4 +245,5 @@ export default function PrivacyPage() {
     </main>
   );
 }
+
 

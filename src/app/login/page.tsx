@@ -1,3 +1,10 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Sign In",
+  robots: { index: false, follow: true },
+};
+
 import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { LoginFormClient } from './LoginFormClient';
@@ -56,3 +63,4 @@ export default function LoginPage() {
     </main>
   );
 }
+

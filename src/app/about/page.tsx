@@ -1,13 +1,12 @@
+import { publicPageMetadata } from '@/lib/seo';
+
+export const metadata = publicPageMetadata("About Svecho by Svest", "Meet Svecho, a venture of Svest helping local businesses collect honest customer reviews through QR codes and multilingual review drafts.", "/about");
+
 import React from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Sparkles, Store, MessageSquareHeart, Languages, ArrowRight } from 'lucide-react';
-import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'About Svecho',
-  description: 'Learn about Svecho, an in-store customer review companion and venture of Svest.',
-};
 
 export default function AboutPage() {
   return (
@@ -94,4 +93,5 @@ export default function AboutPage() {
     </main>
   );
 }
+
 

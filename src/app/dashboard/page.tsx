@@ -1,3 +1,10 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Business Dashboard",
+  robots: { index: false, follow: true },
+};
+
 import React, { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
@@ -71,3 +78,4 @@ export default function BusinessDashboardPage() {
     </Suspense>
   );
 }
+

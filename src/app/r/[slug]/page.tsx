@@ -1,3 +1,10 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Customer Review Companion",
+  robots: { index: false, follow: true },
+};
+
 import React, { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { CustomerReviewClient } from '@/components/CustomerReviewClient';
@@ -37,3 +44,4 @@ export default async function CustomerReviewPage({ params }: PageProps) {
     </Suspense>
   );
 }
+

@@ -1,3 +1,10 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Checkout",
+  robots: { index: false, follow: true },
+};
+
 import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -7,14 +14,8 @@ import { PaymentClient } from './PaymentClient';
 import { createClient } from '@/lib/supabase/server';
 import { resolvePlan } from '@/lib/plans';
 import type { PlanId } from '@/lib/plans';
-import type { Metadata } from 'next';
 import { Loader2 } from 'lucide-react';
 
-export const metadata: Metadata = {
-  title: 'Checkout — Svecho',
-  description: 'Complete your Svecho Premium purchase.',
-  robots: { index: false },
-};
 
 interface PaymentPageProps {
   searchParams: Promise<{ plan?: string }>;
@@ -80,3 +81,4 @@ export default function PaymentPage({ searchParams }: PaymentPageProps) {
     </main>
   );
 }
+

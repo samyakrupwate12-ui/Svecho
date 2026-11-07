@@ -1,17 +1,13 @@
+import { publicPageMetadata } from '@/lib/seo';
+
+export const metadata = publicPageMetadata("Pricing & QR Sticker Plans", "Compare Svecho plans for 1, 2 or 3 years, including two QR stickers, business setup and review drafting. Pay once with no automatic renewals.", "/pricing");
+
 import React from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Check, Zap, Star } from 'lucide-react';
 import { PLAN_LIST } from '@/lib/plans';
-import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'Pricing — Svecho',
-  description: 'Simple, one-time pricing for Svecho Premium. 1, 2 or 3 years of access with no automatic renewals. Choose your access period.',
-  alternates: {
-    canonical: 'https://svecho.in/pricing',
-  },
-};
 
 export default function PricingPage() {
   return (
@@ -200,5 +196,6 @@ export default function PricingPage() {
     </main>
   );
 }
+
 
 

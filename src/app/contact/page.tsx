@@ -1,13 +1,12 @@
+import { publicPageMetadata } from '@/lib/seo';
+
+export const metadata = publicPageMetadata("Contact & Support", "Contact the Svecho team for help with business setup, QR review codes, subscriptions, privacy questions or technical support.", "/contact");
+
 import React from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Mail, HelpCircle, ShieldCheck, Lock } from 'lucide-react';
-import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'Contact Us — Svecho',
-  description: 'Get in touch with Svecho for support, privacy inquiries, or security reports.',
-};
 
 export default function ContactPage() {
   return (
@@ -102,4 +101,5 @@ export default function ContactPage() {
     </main>
   );
 }
+
 

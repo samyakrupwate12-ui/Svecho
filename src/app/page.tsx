@@ -1,3 +1,7 @@
+import { publicPageMetadata } from '@/lib/seo';
+
+export const metadata = publicPageMetadata("Google Review QR Codes for Local Businesses", "Help customers share honest Google reviews with Svecho QR codes and AI-assisted drafts in English, Hindi and Marathi. Built for local businesses.", "/");
+
 import React from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -11,7 +15,8 @@ import {
 
 export default function HomePage() {
   return (
-    <div className="w-full max-w-2xl mx-auto px-4 py-8 sm:py-12">
+    <main className="w-full max-w-2xl mx-auto px-4 py-8 sm:py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.svecho.in/#organization", "name": "Svecho", "url": "https://www.svecho.in", "parentOrganization": {"@type": "Organization", "name": "Svest", "url": "https://svest.in"}}, {"@type": "WebSite", "@id": "https://www.svecho.in/#website", "name": "Svecho", "alternateName": "Svecho by Svest", "url": "https://www.svecho.in", "publisher": {"@id": "https://www.svecho.in/#organization"}}]}).replace(/</g, "\\u003c") }} />
       {/* Top Header */}
       <header className="flex items-center justify-between pb-6 border-b border-neutral-200/80 mb-8">
         <BrandLogo size="lg" href="/" />
@@ -45,9 +50,25 @@ export default function HomePage() {
         </h1>
 
         <p className="text-base sm:text-lg text-neutral-600 leading-relaxed max-w-xl">
-          Svecho empowers business owners to generate in-store review QR codes, customize contextual prompts, and assist customers in articulating their authentic experiences.
+          Make it easier for customers to share honest Google reviews. Svecho gives your business a review QR code and helps customers draft feedback in English, Hindi or Marathi, based on their own experience.
         </p>
       </div>
+
+      <section aria-labelledby="how-it-works" className="my-8 space-y-4 rounded-3xl border border-neutral-200 bg-white p-5 sm:p-6">
+        <h2 id="how-it-works" className="text-xl font-bold text-neutral-900">How Svecho review QR codes work</h2>
+        <ol className="list-decimal pl-5 space-y-3 text-sm leading-relaxed text-neutral-600">
+          <li><strong className="text-neutral-900">Scan at the store.</strong> Customers open your business review page using your Svecho QR code.</li>
+          <li><strong className="text-neutral-900">Describe the experience.</strong> They choose a rating, product or service, and keywords that reflect their visit.</li>
+          <li><strong className="text-neutral-900">Review the draft.</strong> Customers can generate a draft in English, Hindi or Marathi and edit it in their own words.</li>
+          <li><strong className="text-neutral-900">Choose whether to post.</strong> Customers continue to Google and decide what to publish. Svecho does not post reviews automatically.</li>
+        </ol>
+        <p className="text-sm leading-relaxed text-neutral-600">Built for local shops, gyms, salons, cafés and service businesses. Owners can manage their business profile, download a QR code and track draft usage from their dashboard.</p>
+        <div className="flex flex-wrap gap-4 text-sm font-semibold">
+          <Link href="/pricing" className="text-lime-800 underline underline-offset-4">Compare plans and QR stickers</Link>
+          <Link href="/about" className="text-neutral-700 underline underline-offset-4">About Svecho</Link>
+          <Link href="/contact" className="text-neutral-700 underline underline-offset-4">Get setup help</Link>
+        </div>
+      </section>
 
       {/* Owner Portal Cards */}
       <div className="space-y-4">
@@ -140,6 +161,7 @@ export default function HomePage() {
           </div>
         </Link>
       </div>
-    </div>
+    </main>
   );
 }
+

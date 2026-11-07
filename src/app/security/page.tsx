@@ -1,13 +1,12 @@
+import { publicPageMetadata } from '@/lib/seo';
+
+export const metadata = publicPageMetadata("Security & Responsible Use", "Read about Svecho account security, data isolation and responsible use of AI-assisted customer review drafts.", "/security");
+
 import React from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
 import { ShieldCheck, Lock, Eye, KeyRound, CheckCircle2, UserCheck, AlertTriangle } from 'lucide-react';
-import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'Security & Responsible Use — Svecho',
-  description: 'Verified security practices, data isolation, and responsible review standards on Svecho.',
-};
 
 export default function SecurityPage() {
   return (
@@ -137,4 +136,5 @@ export default function SecurityPage() {
     </main>
   );
 }
+
 

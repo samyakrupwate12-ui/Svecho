@@ -1,3 +1,10 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Create an Account",
+  robots: { index: false, follow: true },
+};
+
 import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { SignupFormClient } from './SignupFormClient';
@@ -56,3 +63,4 @@ export default function SignupPage() {
     </main>
   );
 }
+
