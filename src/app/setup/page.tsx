@@ -8,7 +8,6 @@ export const metadata: Metadata = {
 import React, { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
 import { getOwnerBusinessProfile } from '@/lib/business/actions';
 import { SetupFormClient } from './SetupFormClient';
 import { DEFAULT_BUSINESS, BusinessProfile } from '@/types/business';
@@ -36,22 +35,18 @@ async function SetupContent() {
   );
 
   if (isSupabaseConfigured) {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    // Verify the session and load the owner's profile in one server-side pass.
+    const { profile, userId } = await getOwnerBusinessProfile();
 
-    // Server-side auth check: strictly enforce authenticated access
-    if (!user) {
+    if (!userId) {
       redirect('/login?redirectTo=/setup');
     }
 
-    // Load owner's business profile from the database
-    const { profile } = await getOwnerBusinessProfile();
-
     const fallbackForOwner: BusinessProfile = {
       ...DEFAULT_BUSINESS,
-      id: `biz-${user.id}`,
-      ownerId: user.id,
-      name: (user.user_metadata?.business_name as string) || '',
+      id: `biz-${userId}`,
+      ownerId: userId,
+      name: '',
       slug: '',
       city: '',
       address: '',
