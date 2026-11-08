@@ -8,7 +8,6 @@ export const metadata: Metadata = {
 import React, { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
 import { getOwnerBusinessProfile } from '@/lib/business/actions';
 import { DashboardClient } from './DashboardClient';
 import { DEFAULT_BUSINESS } from '@/types/business';
@@ -36,16 +35,12 @@ async function DashboardContent() {
   );
 
   if (isSupabaseConfigured) {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    // This helper verifies the session and loads the profile in one server-side pass.
+    const { profile, userEmail, userId } = await getOwnerBusinessProfile();
 
-    // Server-side auth check: strictly enforce authenticated access
-    if (!user) {
+    if (!userId) {
       redirect('/login?redirectTo=/dashboard');
     }
-
-    // Load owner's business profile with database RLS enforcement
-    const { profile, userEmail } = await getOwnerBusinessProfile();
 
     // If owner has not created a business profile row yet, direct them to setup
     if (!profile) {
