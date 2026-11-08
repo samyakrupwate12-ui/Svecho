@@ -6,6 +6,14 @@ export async function updateSession(request: NextRequest) {
     request,
   });
 
+  // Protected pages already verify the session server-side before rendering.
+  // Only auth pages need middleware-level session lookup (to redirect signed-in users).
+  const pathname = request.nextUrl.pathname;
+  const isAuthRoute = pathname === '/login' || pathname === '/signup';
+  if (!isAuthRoute) {
+    return supabaseResponse;
+  }
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -34,17 +42,6 @@ export async function updateSession(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const pathname = request.nextUrl.pathname;
-  const isProtectedRoute = pathname.startsWith('/dashboard') || pathname.startsWith('/setup');
-  const isAuthRoute = pathname === '/login' || pathname === '/signup';
-
-  if (isProtectedRoute && !user) {
-    const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = '/login';
-    redirectUrl.searchParams.set('redirectTo', pathname);
-    return NextResponse.redirect(redirectUrl);
-  }
 
   if (isAuthRoute && user) {
     const redirectUrl = request.nextUrl.clone();
