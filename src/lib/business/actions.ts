@@ -236,14 +236,18 @@ export async function getBusinessPremiumAccess(slug: string): Promise<{
     return { isPremium: false, planId: null, lifetime: false, expiresAt: null };
   }
 
-  const isLifetime = Boolean(data.premium_lifetime);
+  // Treat the explicit lifetime plan ID as lifetime entitlement too.
+  // Older admin SQL updates may set premium_plan_id='lifetime' without
+  // setting the newer premium_lifetime boolean.
+  const planId = data.premium_plan_id ?? null;
+  const isLifetime = Boolean(data.premium_lifetime) || planId === 'lifetime';
   const expiresAt = data.premium_expires_at;
   const isExpired = expiresAt ? new Date(expiresAt) <= new Date() : true;
-  const isPremium = isLifetime || !isExpired;
+  const isPremium = isLifetime || (!isExpired && Boolean(planId));
 
   return {
     isPremium,
-    planId: data.premium_plan_id ?? null,
+    planId,
     lifetime: isLifetime,
     expiresAt: expiresAt ?? null,
   };
