@@ -64,9 +64,10 @@ function mapDbToPublicProfile(row: Record<string, any>): PublicBusinessProfile {
 export async function getOwnerBusinessProfile(): Promise<{
   profile: BusinessProfile | null;
   userEmail: string | null;
+  userId: string | null;
 }> {
   if (!isSupabaseConfigured()) {
-    return { profile: null, userEmail: null };
+    return { profile: null, userEmail: null, userId: null };
   }
 
   const supabase = await createClient();
@@ -84,12 +85,13 @@ export async function getOwnerBusinessProfile(): Promise<{
 
   if (error) {
     console.error('Error fetching owner business:', error);
-    return { profile: null, userEmail: user.email ?? null };
+    return { profile: null, userEmail: user.email ?? null, userId: user.id };
   }
 
   return {
     profile: data ? mapDbToBusinessProfile(data) : null,
     userEmail: user.email ?? null,
+    userId: user.id,
   };
 }
 
