@@ -74,7 +74,7 @@ export async function getOwnerBusinessProfile(): Promise<{
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return { profile: null, userEmail: null };
+    return { profile: null, userEmail: null, userId: null };
   }
 
   const { data, error } = await supabase
