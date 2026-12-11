@@ -293,8 +293,8 @@ export function DashboardClient({
                 {/* Draft usage */}
                 <div className="pt-1 border-t border-neutral-100">
                   <div className="flex items-center justify-between text-[11px] text-neutral-500 mb-1.5">
-                    <span>AI drafts used</span>
-                    <span className="font-semibold text-neutral-700">{draftsCount} generated</span>
+                    <span>AI drafts</span>
+                    <span className="font-semibold text-neutral-700">Unlimited</span>
                   </div>
                 </div>
               </div>
