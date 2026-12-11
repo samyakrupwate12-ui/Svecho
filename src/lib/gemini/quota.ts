@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { createClient } from '@/lib/supabase/server';
+import { getBusinessPremiumAccess } from '@/lib/business/actions';
 
 export interface ReserveQuotaResult {
   allowed: boolean;
@@ -30,9 +31,9 @@ export function isUnlimitedTestingEnabled(): boolean {
 }
 
 /**
- * Atomically reserves a trial draft slot in the database for the given business.
+ * Atomically reserves a draft slot for the given business.
  * Enforces:
- * 1. 3 successful trial drafts limit per business across concurrent requests
+ * 1. Free businesses: 3 successful drafts; active Premium/lifetime: effectively unlimited
  * 2. Request idempotency using the client-supplied idempotency key
  * 3. Rate limiting by hashed IP
  */
@@ -229,46 +230,19 @@ export async function getBusinessTrialStatus(slug: string): Promise<{
   quotaExhausted: boolean;
 }> {
   const supabase = await createClient();
+  const premiumAccess = await getBusinessPremiumAccess(slug);
+  const maxQuota = premiumAccess.isPremium ? 2147483647 : 3;
 
-  // When unlimited testing is active, always report quota as not exhausted
-  // so the frontend never shows the trial-limit banner.
-  if (isUnlimitedTestingEnabled()) {
-    return { draftsCreated: 0, maxQuota: Number.MAX_SAFE_INTEGER, quotaExhausted: false };
-  }
+  const { data: biz } = await supabase
+    .from('businesses')
+    .select('drafts_created')
+    .eq('slug', slug)
+    .maybeSingle();
 
-  try {
-    const { data, error } = await supabase.rpc('get_business_trial_status', {
-      p_business_slug: slug,
-    });
-
-    if (!error && data?.success) {
-      return {
-        draftsCreated: data.drafts_created ?? 0,
-        maxQuota: data.max_quota ?? 3,
-        quotaExhausted: Boolean(data.quota_exhausted),
-      };
-    }
-
-    // Direct table query fallback
-    const { data: biz } = await supabase
-      .from('businesses')
-      .select('drafts_created, draft_quota')
-      .eq('slug', slug)
-      .maybeSingle();
-
-    const draftsCreated = biz?.drafts_created ?? 0;
-    const maxQuota = biz?.draft_quota ?? 3;
-
-    return {
-      draftsCreated,
-      maxQuota,
-      quotaExhausted: draftsCreated >= maxQuota,
-    };
-  } catch (err) {
-    return {
-      draftsCreated: 0,
-      maxQuota: 3,
-      quotaExhausted: false,
-    };
-  }
+  const draftsCreated = biz?.drafts_created ?? 0;
+  return {
+    draftsCreated,
+    maxQuota,
+    quotaExhausted: !premiumAccess.isPremium && draftsCreated >= maxQuota,
+  };
 }
