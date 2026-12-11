@@ -40,7 +40,7 @@ export default async function CustomerReviewPage({ params }: PageProps) {
         </div>
       }
     >
-      <CustomerReviewClient business={business} />
+      <CustomerReviewClient key={business.slug} business={business} />
     </Suspense>
   );
 }

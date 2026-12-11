@@ -3,6 +3,7 @@ import { getPublicBusinessProfileBySlug, getBusinessPremiumAccess } from '@/lib/
 import { isGroqConfigured } from '@/lib/groq/client';
 import { generateGroqReviewDraft } from '@/lib/groq/service';
 import { reserveDraftQuota, commitDraftQuota, releaseDraftQuota, isUnlimitedTestingEnabled } from '@/lib/gemini/quota';
+import { filterAllowedKeywords, normalizeKeywords, resolveReviewKeywords } from '@/lib/reviewKeywords';
 import crypto from 'crypto';
 
 export async function POST(request: NextRequest) {
@@ -18,14 +19,8 @@ export async function POST(request: NextRequest) {
       selectedKeywords: rawKeywords,
     } = body;
 
-    // Sanitise selectedKeywords: string array, max 10 items, each max 60 chars
-    const selectedKeywords: string[] = Array.isArray(rawKeywords)
-      ? rawKeywords
-          .filter((k): k is string => typeof k === 'string')
-          .map((k) => k.trim().slice(0, 60))
-          .filter(Boolean)
-          .slice(0, 10)
-      : [];
+    // Sanitise incoming selectedKeywords: string array, max 10 items, each max 60 chars
+    const rawSelectedKeywords = normalizeKeywords(rawKeywords, 60).slice(0, 10);
 
     // 1. Validate Business Slug
     if (!slug || typeof slug !== 'string' || !slug.trim()) {
@@ -63,7 +58,7 @@ export async function POST(request: NextRequest) {
     // 4. Validate Meaningful Customer Experience Input
     // Keywords alone are sufficient; only reject if BOTH notes < 5 chars AND no keywords
     const cleanNotes = typeof experienceNotes === 'string' ? experienceNotes.trim() : '';
-    if (cleanNotes.length < 5 && selectedKeywords.length === 0) {
+    if (cleanNotes.length < 5 && rawSelectedKeywords.length === 0) {
       return NextResponse.json(
         {
           error: 'validation_error',
@@ -74,12 +69,28 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 5. Load Business Profile from Database
+    // 5. Load Business Profile from Database (scoped to slug)
     const business = await getPublicBusinessProfileBySlug(cleanSlug);
     if (!business) {
       return NextResponse.json(
         { error: 'not_found', message: 'Business profile not found.' },
         { status: 404 }
+      );
+    }
+
+    // Resolve allowed keywords from business owner's saved keywords (with category fallback for older businesses)
+    const { chips: allowedChips } = resolveReviewKeywords(business.keywords, business.category);
+    const allowedKeywords = allowedChips.map((chip) => chip.label);
+    const selectedKeywords = filterAllowedKeywords(rawSelectedKeywords, allowedKeywords, 10);
+
+    if (cleanNotes.length < 5 && selectedKeywords.length === 0) {
+      return NextResponse.json(
+        {
+          error: 'validation_error',
+          message:
+            'Please select at least one valid keyword chip or share a few words about your visit before requesting a draft.',
+        },
+        { status: 400 }
       );
     }
 
@@ -104,7 +115,12 @@ export async function POST(request: NextRequest) {
     const idempotencyKey =
       providedKey && typeof providedKey === 'string' && providedKey.length <= 128
         ? providedKey
-        : crypto.createHash('sha256').update(`${cleanSlug}:${numRating}:${cleanNotes}:${language}`).digest('hex');
+        : crypto
+            .createHash('sha256')
+            .update(
+              `${cleanSlug}:${numRating}:${product ? String(product).trim() : ''}:${selectedKeywords.join(',')}:${cleanNotes}:${language}`
+            )
+            .digest('hex');
 
     // 9. Check business Premium access and atomic quota reservation
     const premiumAccess = await getBusinessPremiumAccess(cleanSlug);
@@ -187,7 +203,7 @@ export async function POST(request: NextRequest) {
         language,
         businessName: business.name,
         businessCategory: business.category,
-        businessKeywords: business.keywords,
+        businessKeywords: allowedKeywords,
       });
 
       // 11. Commit Quota Reservation upon Successful Generation

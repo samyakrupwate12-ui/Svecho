@@ -7,7 +7,7 @@ import { MapPlaceholder } from '@/components/MapPlaceholder';
 import { StarRating } from '@/components/StarRating';
 import { ClipboardFallbackModal } from '@/components/ClipboardFallbackModal';
 import { PublicBusinessProfile } from '@/types/business';
-import { getKeywordsForCategory } from '@/lib/reviewKeywords';
+import { resolveReviewKeywords } from '@/lib/reviewKeywords';
 import {
   Store,
   MapPin,
@@ -50,10 +50,10 @@ export function CustomerReviewClient({ business }: CustomerReviewClientProps) {
     return [...list, 'Other / General visit'];
   }, [business.productsServices]);
 
-  // Derive keyword chips from business category (no AI call)
-  const keywordChips = useMemo(
-    () => getKeywordsForCategory(business.category),
-    [business.category]
+  // Derive keyword chips from business owner's saved keywords (falling back to category defaults if empty)
+  const { chips: keywordChips } = useMemo(
+    () => resolveReviewKeywords(business.keywords, business.category),
+    [business.keywords, business.category]
   );
 
   // Toggle a keyword chip (max 8 selected)

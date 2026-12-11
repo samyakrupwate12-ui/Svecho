@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { BusinessProfile, PublicBusinessProfile, DEFAULT_PUBLIC_BUSINESS } from '@/types/business';
 import { slugify } from '@/lib/storage';
+import { normalizeKeywords } from '@/lib/reviewKeywords';
 
 export interface BusinessActionResult {
   error?: string;
@@ -29,7 +30,7 @@ function mapDbToBusinessProfile(row: Record<string, any>): BusinessProfile {
     category: row.category,
     subcategory: row.subcategory,
     productsServices: Array.isArray(row.products_services) ? row.products_services : [],
-    keywords: Array.isArray(row.keywords) ? row.keywords : [],
+    keywords: normalizeKeywords(row.keywords),
     city: row.city,
     address: row.address || '',
     googleReviewUrl: row.google_review_url,
@@ -50,7 +51,7 @@ function mapDbToPublicProfile(row: Record<string, any>): PublicBusinessProfile {
     category: row.category,
     subcategory: row.subcategory,
     productsServices: Array.isArray(row.products_services) ? row.products_services : [],
-    keywords: Array.isArray(row.keywords) ? row.keywords : [],
+    keywords: normalizeKeywords(row.keywords),
     city: row.city,
     address: row.address || '',
     googleReviewUrl: row.google_review_url,
@@ -187,7 +188,7 @@ export async function saveOwnerBusinessAction(
     category: payload.category,
     subcategory: payload.subcategory,
     products_services: payload.productsServices,
-    keywords: payload.keywords || [],
+    keywords: normalizeKeywords(payload.keywords),
     city,
     address,
     google_review_url: googleReviewUrl,

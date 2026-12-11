@@ -1,11 +1,11 @@
 /**
- * Static keyword chip definitions for the customer review flow.
- * Keyed by business category id (matches BUSINESS_CATEGORIES[*].id).
- * Each entry has positive, neutral, and negative options so the UI
- * can surface all sentiments — no preselection, no restriction.
+ * Keyword chip resolution and fallback definitions for the customer review flow.
  *
- * Fallback (generic) keywords are returned for unknown categories.
- * No AI call is ever made to generate these.
+ * Primary source: the business owner's saved `public.businesses.keywords`.
+ * Fallback (backward compatibility for older businesses with NULL or empty
+ * `keywords`): static category-based keyword chips keyed by business category id.
+ *
+ * No AI call is ever made to generate keyword chips.
  */
 
 export type KeywordSentiment = 'positive' | 'neutral' | 'negative';
@@ -13,6 +13,12 @@ export type KeywordSentiment = 'positive' | 'neutral' | 'negative';
 export interface ReviewKeyword {
   label: string;
   sentiment: KeywordSentiment;
+}
+
+export interface ResolvedReviewKeywords {
+  chips: ReviewKeyword[];
+  /** True when chips come from the business owner's saved keywords; false when using category fallback. */
+  isOwnerConfigured: boolean;
 }
 
 /** Per-category keyword sets. */
@@ -114,7 +120,7 @@ const GENERIC_KEYWORDS: ReviewKeyword[] = [
  */
 export function getKeywordsForCategory(category: string): ReviewKeyword[] {
   // Normalise the category string to a slug-like key
-  const key = category
+  const key = (category || '')
     .toLowerCase()
     .replace(/[&]/g, '')
     .replace(/\s+/g, '-')
@@ -122,4 +128,85 @@ export function getKeywordsForCategory(category: string): ReviewKeyword[] {
     .trim();
 
   return CATEGORY_KEYWORDS[key] ?? GENERIC_KEYWORDS;
+}
+
+/**
+ * Normalises a raw keywords array into unique, trimmed, non-empty strings,
+ * preserving the original order and casing of the first occurrence.
+ */
+export function normalizeKeywords(
+  keywords?: unknown,
+  maxLength = 60
+): string[] {
+  if (!Array.isArray(keywords)) return [];
+
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  for (const item of keywords) {
+    if (typeof item !== 'string') continue;
+    const trimmed = item.trim().slice(0, maxLength);
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(trimmed);
+  }
+
+  return result;
+}
+
+/**
+ * Resolves the keyword chips to display and allow for a business.
+ * Uses the business owner's saved keywords whenever non-empty; otherwise
+ * falls back to static category defaults for backward compatibility with
+ * older businesses that have NULL or empty keywords.
+ */
+export function resolveReviewKeywords(
+  businessKeywords: string[] | null | undefined,
+  category: string
+): ResolvedReviewKeywords {
+  const ownerKeywords = normalizeKeywords(businessKeywords);
+  if (ownerKeywords.length > 0) {
+    return {
+      chips: ownerKeywords.map((label) => ({ label, sentiment: 'positive' })),
+      isOwnerConfigured: true,
+    };
+  }
+
+  return {
+    chips: getKeywordsForCategory(category),
+    isOwnerConfigured: false,
+  };
+}
+
+/**
+ * Filters customer-selected keywords against the business's allowed keyword list,
+ * matching case-insensitively and returning canonical labels in selection order.
+ */
+export function filterAllowedKeywords(
+  selectedKeywords: unknown,
+  allowedKeywords: string[],
+  maxItems = 10
+): string[] {
+  const normalizedAllowed = normalizeKeywords(allowedKeywords);
+  if (normalizedAllowed.length === 0) return [];
+
+  const allowedByLower = new Map<string, string>();
+  for (const kw of normalizedAllowed) {
+    allowedByLower.set(kw.toLowerCase(), kw);
+  }
+
+  const normalizedSelected = normalizeKeywords(selectedKeywords);
+  const filtered: string[] = [];
+
+  for (const item of normalizedSelected) {
+    const canonical = allowedByLower.get(item.toLowerCase());
+    if (canonical) {
+      filtered.push(canonical);
+      if (filtered.length >= maxItems) break;
+    }
+  }
+
+  return filtered;
 }
