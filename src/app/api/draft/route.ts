@@ -122,16 +122,11 @@ export async function POST(request: NextRequest) {
             )
             .digest('hex');
 
-    // 9. Check business Premium access and atomic quota reservation
+    // 9. Active 1/2/3-year Premium and lifetime plans have unlimited drafts.
+    // Free businesses retain the 3-draft trial allowance.
     const premiumAccess = await getBusinessPremiumAccess(cleanSlug);
-    // PostgreSQL RPC accepts INTEGER, so use its maximum value for
-    // lifetime access rather than Number.MAX_SAFE_INTEGER (which overflows).
-    const effectiveQuota = isUnlimitedTestingEnabled()
+    const effectiveQuota = isUnlimitedTestingEnabled() || premiumAccess.isPremium
       ? 2147483647
-      : premiumAccess.lifetime
-      ? 2147483647
-      : premiumAccess.isPremium
-      ? 10
       : 3;
 
     const reservation = await reserveDraftQuota({
@@ -158,7 +153,7 @@ export async function POST(request: NextRequest) {
         const defaultExhaustedMsg = premiumAccess.lifetime
           ? 'This business has lifetime AI drafting access. Please contact support if you see this message again.'
           : premiumAccess.isPremium
-          ? 'This business has reached its limit of 10 AI drafts. You can still write your review directly and post to Google.'
+          ? 'Draft generation is unlimited on your active Premium plan. Please contact support if you see this message.'
           : 'This business has reached its limit of 3 free trial AI drafts. You can still write your review directly and post to Google.';
         return NextResponse.json(
           {
