@@ -93,7 +93,7 @@ export default function PrivacyPage() {
             <p className="font-bold">Important Clarifications on Note Content:</p>
             <ul className="list-disc pl-5 space-y-1">
               <li>While customer keywords and raw experience notes are not stored in separate plaintext database fields in our tables, <strong>the resulting generated review draft is stored in the database and may incorporate information supplied in those notes</strong>.</li>
-              <li>Svecho does not ask visitors for personal identity details (such as names, phone numbers, or email addresses). However, free-text note fields can contain personal information if entered by the visitor.</li>
+              <li>The review form does not ask visitors for personal identity details (such as names, phone numbers, or email addresses). However, free-text note fields can contain personal information if entered by the visitor.</li>
             </ul>
           </div>
         </section>
@@ -240,6 +240,13 @@ export default function PrivacyPage() {
           <p className="text-xs sm:text-sm font-semibold text-neutral-900">
             Support &amp; Privacy: <a href="mailto:samyak@svest.in" className="underline hover:text-lime-700">samyak@svest.in</a>
           </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold">Gym registrations and membership records</h2>
+          <p>Participating gyms collect names, mobile numbers, plan preferences, start dates and optional WhatsApp permission. The gym owner manages registration, membership dates, payment records and reminder history in Supabase. Public registration pages show the gym name and available plans. Gym records are kept separate from review drafting.</p>
+          <p>Owners can export member records and open a WhatsApp draft with a member’s number and message. WhatsApp receives this information when the draft opens. Owners confirm payments manually. Contact the gym to opt out, correct your details or request deletion. Archiving a member retains their history.</p>
+          <p>The gym demo saves edits in this browser. Use fictional details only and reset the demo to remove your changes.</p>
         </section>
       </div>
     </main>

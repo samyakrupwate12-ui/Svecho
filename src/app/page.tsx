@@ -76,6 +76,17 @@ export default function HomePage() {
           Owner Portal
         </h2>
 
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4">
+          <div>
+            <h3 className="text-sm font-bold">Gym automation</h3>
+            <p className="text-xs text-neutral-600">Manage memberships, dues and renewals.</p>
+          </div>
+          <div className="flex items-center gap-4 text-xs font-bold">
+            <Link href="/gym/demo" className="text-lime-800">Try demo</Link>
+            <Link href="/gym" className="rounded-full bg-lime-400 px-4 py-2">Open gym</Link>
+          </div>
+        </div>
+
         {/* Owner Sign In / Register */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Link

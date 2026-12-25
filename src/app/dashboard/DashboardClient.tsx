@@ -202,6 +202,10 @@ export function DashboardClient({
               </span>
             </div>
 
+            <Link href="/gym" className="flex justify-between rounded-2xl border border-lime-200 bg-lime-50 p-4 text-sm font-bold text-lime-950">
+              Gym management <span>Open &rarr;</span>
+            </Link>
+
             {/* Metrics Row - Honest counts */}
             <div className="grid grid-cols-2 gap-3.5">
               {/* Metric 1: Drafts created */}
